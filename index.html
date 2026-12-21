@@ -230,6 +230,66 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
 .budget-tools h3{font-size:15px}
 }
 @media(max-width:370px){.planbar{grid-template-columns:1fr 1fr}.budget-cards strong{font-size:16px}}
+#nav [hidden],#view-honeymoon [hidden],#travel-hero:empty{display:none!important}
+#nav{align-items:center;gap:10px}#nav .planbar,#trip-nav,#nav #tabs{flex:1;display:flex;gap:5px;flex-wrap:wrap;border:0;background:none;padding:0}
+#nav button,.travel-choices button{font:inherit;font-weight:600;font-size:14px;color:var(--ink);border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;cursor:pointer;min-height:42px}
+#nav #go-home{font-size:14px;color:var(--muted);border:none;background:none;padding:10px 10px 10px 0}
+#nav button[aria-pressed=true],.travel-choices button[aria-pressed=true]{background:#1b293d;color:#fff;border-color:transparent}
+#nav #trip-nav button[aria-pressed=true],.travel-choices button[aria-pressed=true]{background:#195448}
+#nav button[data-f=groom][aria-pressed=true]{background:#2356a8}
+#nav button[data-f=bride][aria-pressed=true]{background:#a83b54}
+#view-honeymoon{gap:16px;min-width:0}
+#view-honeymoon .panel,#travel-settings{min-width:0}
+#travel-settings{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+#travel-hero{display:flex;align-items:center;justify-content:space-between;padding:26px 30px;gap:16px;background:linear-gradient(120deg,#113c37,#236451);color:#fff;border-radius:16px}
+#travel-hero h2{font:700 clamp(19px,2.2vw,28px) var(--font-display);color:#fff;margin:7px 0 12px;word-break:keep-all}
+.trip-caption{letter-spacing:.21em;color:#ffdfa9;font-size:13px;font-weight:700}
+.trip-dates{font-size:14px;color:#edf7f4}
+.trip-count{display:grid;gap:4px;white-space:nowrap;font-size:13px;border-left:1px solid #ffffff66;padding-left:24px}
+.trip-count strong{font-size:26px}
+#travel-body a{color:var(--groom);font-size:14px;text-underline-offset:4px}
+.travel-choices{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 20px}
+.travel-choices button{padding:8px 11px;font-size:13px}
+.trip-note{font-size:14px;color:var(--muted);line-height:1.7;margin:10px 0 18px}
+.trip-day{font-size:16px;padding:12px 16px;border-radius:9px;background:var(--bg);margin:0 0 18px}
+.trip-line{display:grid;grid-template-columns:96px 1fr;position:relative}
+.trip-time{font-weight:700;font-size:15px;white-space:pre-line;font-variant-numeric:tabular-nums;padding:5px 10px 0 0}
+.trip-time small,.trip-fact small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:5px}
+.trip-stop{min-width:0;border-left:2px solid var(--line);padding:0 0 18px 22px;position:relative}
+.trip-stop:before{content:"";position:absolute;left:-7px;top:9px;width:12px;height:12px;border-radius:50%;background:#27816b;box-shadow:0 0 0 4px var(--surface)}
+#travel-body summary{cursor:pointer;overflow-wrap:anywhere;line-height:1.55}
+.trip-card summary,.trip-stop summary{list-style:none;position:relative;padding:4px 25px 8px 0;display:grid;gap:5px;white-space:pre-line}
+.trip-card summary:after,.trip-stop summary:after{content:"+";position:absolute;right:2px;top:0;font-size:20px;color:var(--muted)}
+#travel-body details[open]>summary:after{content:"−"}
+.trip-card summary span,.trip-stop summary span{color:var(--muted);font-size:14px}
+#travel-body summary small{justify-self:start;background:var(--bg);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600}
+#travel-body summary .confirmed{background:#d8f3e7;color:#165442}
+.trip-data{display:grid;grid-template-columns:minmax(75px,25%) minmax(0,1fr);font-size:14px;gap:9px 12px;background:var(--bg);border-radius:10px;margin:6px 0;padding:14px;overflow-wrap:anywhere;line-height:1.5}
+.trip-data dd{margin:0;white-space:pre-line}.trip-data dt{color:var(--muted)}
+.trip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr));gap:12px;align-items:start}
+.trip-card{border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.trip-fact{display:grid;grid-template-columns:24% minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line);padding:15px 0;overflow-wrap:anywhere}
+.trip-money{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:18px}
+.trip-money div{background:var(--bg);padding:14px;border-radius:10px;display:grid;gap:4px;font-size:13px}
+.trip-money strong{font-size:21px}
+.trip-raw{border-top:1px solid var(--line);padding:12px 0}
+.trip-scroll{overflow:auto;max-height:65vh;margin-top:10px}
+.trip-scroll td,.trip-scroll th{min-width:110px;max-width:290px;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);vertical-align:top}
+@media(max-width:800px){
+#nav{gap:3px}#nav #go-home{flex-basis:100%}
+#nav .planbar,#nav #tabs,#nav #trip-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#nav .planbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+#nav button{padding:7px 1px;font-size:13px;word-break:keep-all}
+#travel-hero{padding:17px;display:grid;gap:12px}
+.trip-count{display:flex;align-items:center;gap:8px;padding:0;border:0}
+.trip-count strong{font-size:16px}
+#travel-body{padding:13px}.trip-line{grid-template-columns:75px minmax(0,1fr)}
+.trip-time{font-size:13px;overflow-wrap:anywhere}.trip-time small{font-size:12px}
+.trip-stop{padding-left:14px}.trip-data{padding:10px;font-size:13px;gap:7px}
+.travel-choices button{flex:1 0 21%;padding:6px 2px;font-size:12px}
+.trip-dates{font-size:13px}
+}
+@media(max-width:360px){#nav .planbar{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -246,12 +306,20 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
     <p id="view-hint">봉투에 번호를 적고, 같은 번호로 접수하세요. 입력 즉시 저장되고, 승인된 사람의 기기에 함께 보입니다.</p>
     <div class="userbar"><span id="who"></span><button type="button" class="btn" id="signout">로그아웃</button></div>
   </header>
-  <nav class="nav" id="nav" aria-label="프로젝트" hidden>
-    <a href="#" data-view="home">처음으로</a>
-    <a href="#ledger" data-view="ledger">축의금 장부</a>
-    <a href="#plan" data-view="plan">결혼 계획</a>
-    <a href="#honeymoon" data-view="honeymoon">신혼여행</a>
-    <a id="admin-link" href="#admin" data-view="admin" hidden>관리자</a>
+  <nav class="nav" id="nav" aria-label="도구별 메뉴" hidden>
+    <a href="#" id="go-home" data-view="home">← 처음으로</a>
+    <div class="tabs" id="tabs" hidden>
+            <button type="button" data-f="all" aria-pressed="true">전체</button>
+            <button type="button" data-f="groom" aria-pressed="false">신랑측</button>
+            <button type="button" data-f="bride" aria-pressed="false">신부측</button>
+          </div>
+    <div class="planbar" hidden aria-label="결혼 계획 메뉴" role="group">
+      <button data-section="m-planBudget" aria-pressed="true">예산과 지출</button>
+      <button data-section="m-planTasks" aria-pressed="false">준비 일정</button>
+      <button data-section="m-planPack" aria-pressed="false">본식 준비물</button>
+      <button data-section="plan-files" aria-pressed="false">자료와 설정</button>
+    </div>
+    <div id="trip-nav" role="group" aria-label="신혼여행 메뉴" hidden></div>
   </nav>
   <section class="panel" id="admin" hidden>
     <div class="list-head"><h2>가입 승인 및 접근 권한</h2><span id="admin-count" class="next-no"></span></div>
@@ -264,7 +332,7 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
   <div class="home" id="view-home" hidden>
     <a class="card c-ledger" href="#ledger"><span class="ct">축의금 장부</span><span class="cd">예식 당일 접수와 정산</span></a>
     <a class="card c-plan" href="#plan"><span class="ct">결혼 계획</span><span class="cd">준비 체크리스트 · 예산과 지출</span><span class="cs" id="home-plan"></span></a>
-    <a class="card c-trip" href="#honeymoon"><span class="ct">신혼여행</span><span class="cd">일정 · 준비물 · 경비</span><span class="cs" id="home-trip"></span></a>
+    <a class="card c-trip" href="#honeymoon"><span class="ct">신혼여행</span><span class="cd">일정, 숙소, 예약과 경비</span><span class="cs" id="home-trip"></span></a>
   </div>
 
   <div class="cols" id="view-ledger">
@@ -352,11 +420,7 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
 
       <section class="panel">
         <div class="list-head">
-          <div class="tabs" id="tabs">
-            <button type="button" data-f="all" aria-pressed="true">전체</button>
-            <button type="button" data-f="groom" aria-pressed="false">신랑측</button>
-            <button type="button" data-f="bride" aria-pressed="false">신부측</button>
-          </div>
+          <h2>접수 명부</h2>
           <div class="tools">
             <input type="search" id="q" placeholder="이름·메모 검색" aria-label="이름·메모 검색">
             <button type="button" class="btn" id="export">엑셀용 내보내기</button>
@@ -383,12 +447,7 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
 
   <div class="view" id="view-plan" hidden>
     <div class="plan-date" id="dday-wedding"></div>
-    <div class="planbar" aria-label="결혼 계획 메뉴" role="group">
-      <button data-section="m-planBudget" aria-pressed="true">예산과 지출</button>
-      <button data-section="m-planTasks" aria-pressed="false">준비 일정</button>
-      <button data-section="m-planPack" aria-pressed="false">본식 준비물</button>
-      <button data-section="plan-files" aria-pressed="false">자료와 설정</button>
-    </div>
+    
     <div id="plan-files" hidden>
     <section class="panel strip">
       <div class="field"><label for="set-wedding">결혼식 날짜</label><input type="date" id="set-wedding"></div>
@@ -419,12 +478,22 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
   </div>
 
   <div class="view" id="view-honeymoon" hidden>
+    <section id="travel-hero"></section>
+    <section id="travel-body" class="panel"></section>
+    <div id="travel-settings" hidden>
+    <section class="panel" id="travel-import" hidden>
+      <h2>여행 시트 가져오기</h2>
+      <p>시트 9개를 한 번에 저장합니다. 직접 추가한 일정과 경비는 따로 유지됩니다.</p>
+      <div class="strip"><div class="field"><label for="travel-url">여행 구글시트 링크</label><input id="travel-url" type="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/…"></div><button type="button" class="btn primary" id="travel-load">여행 자료 가져오기</button></div>
+      <p id="travel-msg" role="status"></p>
+    </section>
     <section class="panel strip">
       <div class="field"><label for="set-trip-dest">여행지</label><input type="text" id="set-trip-dest" maxlength="60" placeholder="예: 하와이"></div>
       <div class="field"><label for="set-trip-start">출발일</label><input type="date" id="set-trip-start"></div>
       <div class="field"><label for="set-trip-end">귀국일</label><input type="date" id="set-trip-end"></div>
       <div class="dd" id="dday-trip"></div>
     </section>
+    </div>
     <section class="panel" id="m-tripPlan"></section>
     <section class="panel" id="m-tripPack"></section>
     <section class="panel" id="m-tripCost"></section>
@@ -647,6 +716,7 @@ window.FIREBASE_CONFIG = {
     finally { saving = false; $("save").disabled = false; }
   }
   function clearForm(){
+    if(filter!=="all")$("f-side-"+filter).checked=true;
     $("f-name").value = ""; $("f-amount").value = ""; $("f-memo").value = ""; $("f-tickets").value = "1";
     $("f-name").focus(); renderFormHead();
   }
@@ -763,11 +833,13 @@ window.FIREBASE_CONFIG = {
   $("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("f-amount").value = b.dataset.v; $("f-amount").focus(); });
   $("t-minus").addEventListener("click", () => { $("f-tickets").value = String(Math.max(0, (Number($("f-tickets").value) || 0) - 1)); });
   $("t-plus").addEventListener("click", () => { $("f-tickets").value = String(Math.min(99, (Number($("f-tickets").value) || 0) + 1)); });
-  ["f-side-groom","f-side-bride"].forEach(id => $(id).addEventListener("change", renderFormHead));
+  ["f-side-groom","f-side-bride"].forEach(id => $(id).addEventListener("change",()=>{if(!editingId&&filter!=="all")$("tabs").querySelector("[data-f="+side()+"]").click();renderFormHead()}));
   $("q").addEventListener("input", renderRows);
   $("tabs").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
+    if(editingId&&b.dataset.f!=="all"&&b.dataset.f!==side()){ $("next-no").textContent="수정 저장 또는 취소 후 전환하세요";return }
     filter = b.dataset.f;
+    if(filter!=="all"&&!editingId){$("f-side-"+filter).checked=true;renderFormHead()}
     [...$("tabs").children].forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     renderSummary(); renderRows();
   });
@@ -994,7 +1066,7 @@ window.FIREBASE_CONFIG = {
       main: r => r.title,
       sub: r => [r.memo],
       summary: rows => rows.filter(r => r.done === true).length + "/" + rows.length + " 챙김" },
-    { key: "tripPlan", col: "tripPlan", title: "일정", emptyText: "아직 일정이 없습니다.",
+    { key: "tripPlan", col: "tripPlan", filter:r=>r.kind!=="travelBook", title: "추가 일정", emptyText: "아직 일정이 없습니다.",
       fields: [
         {k: "date", l: "날짜", t: "date", req: true},
         {k: "time", l: "시간", t: "time"},
@@ -1016,7 +1088,7 @@ window.FIREBASE_CONFIG = {
       main: r => r.title,
       sub: r => [r.cat, r.who],
       summary: rows => rows.filter(r => r.done === true).length + "/" + rows.length + " 챙김" },
-    { key: "tripCost", col: "tripCost", title: "경비", emptyText: "아직 경비 항목이 없습니다.",
+    { key: "tripCost", col: "tripCost", title: "별도 경비", emptyText: "아직 경비 항목이 없습니다.",
       fields: [
         {k: "item", l: "항목", t: "text", req: true, ph: "예: 항공권"},
         {k: "cat", l: "분류", t: "select", o: ["항공", "숙소", "교통", "식비", "관광", "쇼핑", "기타"]},
@@ -1333,10 +1405,153 @@ window.FIREBASE_CONFIG = {
     }
   });
 
+
+  const travelTabs=[["신혼여행",0],["01_상세일정",779651565],["02_로마맛집",305611347],["03_예약입장료",1991115313],["04_숙소 최종",59209713],["05_예산관리",2004003241],["06_예약체크",62691288],["00_여행요약",1205226788],["시트2",2115629524]];
+  const travelLabels=["여행 요약","날짜별 일정","숙소","맛집","입장권","예약 체크","예산과 경비","준비물","원본과 설정"];
+  let travelBook=null,travelPage=1,chosenDay="",travelFilter="",travelReady=false;
+  const travelRef=()=>fdb.collection("tripPlan").doc("italyWorkbookV1");
+  const travelNav=$("trip-nav");
+  travelLabels.forEach((label,i)=>{
+    const b=el("button",null,label);b.type="button";
+    b.onclick=()=>{travelPage=i;travelFilter="";renderTravel()};travelNav.append(b)
+  });
+  function travelLoad(){
+    travelReady=false;
+    projSubs.push(travelRef().onSnapshot(s=>{
+      travelReady=true;
+      travelBook=s.exists?JSON.parse(s.data().grid):null;
+      renderTravel();
+    },()=>{$("travel-body").textContent="여행 자료를 읽을 수 없습니다. 접근 권한을 확인해 주세요."}));
+  }
+  $("travel-load").onclick=async()=>{
+    if(!isAdmin||!projOn||!travelReady)return;
+    const uid=me.uid,btn=$("travel-load"),msg=$("travel-msg"),id=$("travel-url").value.trim().match(/^https:\/\/docs\.google\.com\/spreadsheets\/d\/([\w-]+)(?:[/?#]|$)/)?.[1];
+    if(!id){msg.textContent="구글시트 링크를 확인해 주세요.";return}
+    if(travelBook&&!confirm("가져온 여행 자료 9개 탭을 시트의 최신 내용으로 교체할까요? 직접 추가한 일정, 준비물, 경비는 유지됩니다."))return;
+    btn.disabled=true;
+    try{
+      let n=0;const sheets=[];
+      async function pull(i){
+        const [title,gid]=travelTabs[i];
+        for(let retry=0;retry<2;retry++){
+          try{
+            const res=await fetch("https://docs.google.com/spreadsheets/d/"+id+"/export?format=csv&gid="+gid+"&range=A1:"+(i===8?"U":"Z")+"1000",{credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(22000)});
+            if(!res.ok)continue;
+            const raw=await res.text();if(raw.trimStart().startsWith("<"))continue;
+            const rows=parseBudgetCSV(raw.replace(/^\uFEFF/,""));
+            for(const row of rows)while(row.length&&!row.at(-1))row.pop();
+            while(rows.length&&!rows.at(-1).length)rows.pop();
+            const key=["날짜","장소 / 방문지","식당","입장권/상품","숙소 후보","비용 항목","진행 상태","항목","1안"][i];
+            if(!rows.slice(0,4).flat().includes(key))continue;
+            sheets[i]=rows;msg.textContent=(++n)+" / 9개 탭 확인";return
+          }catch(e){}
+        }
+        throw Error(title+" 탭을 읽지 못했습니다. 링크와 열 제목을 확인해 주세요.");
+      }
+      for(let j=0;j<9;j+=3)await Promise.all([pull(j),pull(j+1),pull(j+2)]);
+      if(!isAdmin||me?.uid!==uid||!projOn)return;
+      const grid=JSON.stringify({id,sheets});
+      await travelRef().set({kind:"travelBook",grid});
+      $("travel-url").value="";msg.textContent="9개 탭 저장 완료";
+    }catch(e){msg.textContent=e.code?"저장 실패 ("+e.code+")":e.message}
+    finally{btn.disabled=false}
+  };
+  function travelLink(label,url){
+    const a=el("a",null,label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a
+  }
+  function renderTravel(){
+    const p=travelPage,body=$("travel-body"),hero=$("travel-hero");
+    body.replaceChildren();hero.replaceChildren();
+    [...travelNav.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===p)));
+    $("travel-settings").hidden=p!==8&&!!travelBook;
+    $("travel-import").hidden=!isAdmin;
+    $("m-tripPack").hidden=p!==7;$("m-tripCost").hidden=p!==6;$("m-tripPlan").hidden=p!==1;
+    body.hidden=p===7;
+    if(!travelBook){body.textContent=travelReady?"아직 가져온 여행 자료가 없습니다.":"여행 자료를 불러오는 중입니다.";return}
+    const {id,sheets:s}=travelBook,records=i=>s[i].slice(4).filter(r=>r.some(Boolean)),days=[...new Set(records(1).map(r=>r[0]).filter(Boolean))];
+    const active=chosenDay=days.includes(chosenDay)?chosenDay:days[0];
+    const booked=records(6).filter(r=>r[4]==="예약완료").length;
+    const badge=el("div","trip-caption","ITALIA   /   "+days[0].slice(0,4));
+    const banner=el("div");banner.append(badge,el("h2",null,"로마  →  피렌체  →  토스카나  →  로마"),el("div","trip-dates",days[0].replaceAll("-",".")+" 출발   —   "+days.at(-1).replaceAll("-",".")+" 한국 도착"));
+    const count=el("div","trip-count");count.append(el("span",null,"예약 체크"),el("strong",null,booked+" / "+records(6).length));
+    hero.append(banner,count);
+    if(p===7)return;
+    const idx=[7,1,4,2,3,6,5,0,8][p],rows=records(idx),head=s[idx][3];
+    const source=i=>travelLink("시트 열기 ↗","https://docs.google.com/spreadsheets/d/"+id+"/edit#gid="+travelTabs[i][1]);
+    const top=el("div","list-head");top.append(el("h2",null,travelLabels[p]),source(idx));body.append(top);
+    function put(host,value){
+      const v=String(value||"");
+      if(/^https?:\/\/[^\s]+$/i.test(v))host.append(travelLink("링크 열기 ↗",v));else host.textContent=v;
+    }
+    function details(host,r,skip=[]){
+      const dl=el("dl","trip-data");
+      r.forEach((v,j)=>{if(!v||skip.includes(j))return;
+        const dd=el("dd");put(dd,v);dl.append(el("dt",null,head[j]||(idx===4&&j===4?"결제":"메모")),dd)
+      });host.append(dl);
+    }
+    function choices(items,current,change){
+      const bar=el("div","travel-choices");
+      items.forEach(([value,label])=>{const b=el("button",null,label);b.type="button";b.setAttribute("aria-pressed",String(value===current));b.onclick=()=>{change(value);renderTravel();$("travel-body").querySelector('.travel-choices [aria-pressed=true]')?.focus({preventScroll:true})};bar.append(b)});body.append(bar);
+    }
+    if(p===8){
+      body.append(el("p","trip-note","가져온 시점의 자료입니다. 원본에서 수정한 내용은 관리자가 다시 가져올 때 반영됩니다."));
+      [0,8,7,1,2,3,4,5,6].forEach(i=>{
+        const d=el("details","trip-raw");d.append(el("summary",null,(i===8?"일정 비교안  /  ":"")+travelTabs[i][0]),source(i));
+        d.ontoggle=()=>{if(!d.open||d.querySelector("table"))return;
+          const wrap=el("div","trip-scroll"),tbl=el("table");wrap.tabIndex=0;
+          const start=i===0?5:0,cols=Math.max(...s[i].map(r=>r.length));
+          for(const [k,r] of s[i].entries()){
+            if(!r.length)continue;
+            const tr=el("tr");for(let j=start;j<cols;j++){const cell=el(k===(i===8?0:i===0?1:3)?"th":"td");put(cell,r[j]);tr.append(cell)}tbl.append(tr)
+          }wrap.append(tbl);d.append(wrap)
+        };body.append(d)
+      });return;
+    }
+    if(p===1){
+      choices(days.map((d,i)=>[d,d.slice(5).replace("-","/")+" "+(rows.find(r=>r[0]===d)?.[1]||"")]),active,d=>chosenDay=d);
+      const day=rows.filter(r=>r[0]===active);
+      body.append(el("h3","trip-day","DAY "+String(days.indexOf(active)+1).padStart(2,"0")+"   /   "+[...new Set(day.map(r=>r[4]).filter(Boolean))].join("  •  ")));
+      day.forEach(r=>{
+        const line=el("div","trip-line"),time=el("div","trip-time",r[2]||"미정");
+        if(r[3])time.append(el("small",null,r[3]+"까지"));
+        const d=el("details","trip-stop"),title=el("summary");title.append(el("strong",null,r[6]||r[5]||"일정 미정"));
+        if(r[7])title.append(el("span",null,r[7]));
+        if(r[19])title.append(el("small",r[19]==="예약완료"?"confirmed":"",r[19]));
+        d.append(title);details(d,r,[0,1,2,3,6,7,19]);line.append(time,d);body.append(line)
+      });
+      body.append(el("p","trip-note","장소를 누르면 이동 방법과 예약 메모가 열립니다. 아래에서 별도 일정을 추가할 수 있습니다."));return;
+    }
+    if(p!==0)body.append(el("p","trip-note",s[idx][1]?.[0]||""));
+    if(p===6){
+      const total=rows.at(-1),stats=el("div","trip-money");
+      [2,4,5].forEach((j,k)=>{const div=el("div");div.append(el("span",null,["원화 결제","유로 합계","숙박 도시세"][k]),el("strong",null,total[j]||"—"));stats.append(div)});body.append(stats);
+    }
+    if(p===0){
+      rows.forEach(r=>{const card=el("div","trip-fact");card.append(el("strong",null,r[0]));const val=el("div");put(val,r[1]);if(r[2])val.append(el("small",null,r[2]));card.append(val);body.append(card)});return;
+    }
+    let visible=rows;
+    if(p===2||p===3||p===5){
+      const key=p===2?11:p===3?0:4;
+      if(p===2)visible=rows.filter(r=>r[3]||r[5]).sort((a,b)=>Number(b[11]==="예약완료")-Number(a[11]==="예약완료"));
+      const values=p===2?["예약완료","비교 후보"]:[...new Set(visible.map(r=>r[key]).filter(Boolean))];
+      choices(["",...values].map(v=>[v,v||"전체"]),travelFilter,v=>travelFilter=v);
+      if(travelFilter)visible=visible.filter(r=>travelFilter==="비교 후보"?r[11]!=="예약완료":r[key]===travelFilter);
+    }
+    const grid=el("div","trip-grid");body.append(grid);
+    visible.forEach(r=>{
+      const k=p===2?5:p===6?0:1,tag=p===2?r[11]:p===3?r[0]:p===4?r[4]:p===5?r[4]:r[7];
+      const card=el("details","trip-card"),title=el("summary");
+      if(tag)title.append(el("small",/예약완료|^확정$/.test(tag)?"confirmed":"",tag));
+      title.append(el("strong",null,r[k]||r[9]||"추가 정보"));
+      const info=p===2?[r[3],r[0],r[10]]:p===3?[r[3],r[4]]:p===4?[r[0],r[3]]:p===5?[r[0],r[2]]:[r[2],r[4],r[5]];
+      title.append(el("span",null,info.filter(Boolean).join("  /  ")));card.append(title);details(card,r,[k]);grid.append(card)
+    });
+  }
+
   function startProjects(){
     if (projOn) return;
     projOn = true;
-    MODS.forEach(makeModule);
+    MODS.forEach(makeModule);travelLoad();
     let sheetSig = null;
     projSubs.push(fdb.collection("planTasks").limit(1000).onSnapshot(snap => {
       const docs = snap.docs.map(d => ({...d.data(), id: d.id})).filter(r => r.kind === "sheet").sort(byOrder);
@@ -1365,6 +1580,8 @@ window.FIREBASE_CONFIG = {
   }
   function stopProjects(){
     projSubs.splice(0).forEach(u => u());
+    travelBook=null;travelReady=false;chosenDay="";travelFilter="";travelPage=1;
+    $("travel-body").replaceChildren();$("travel-hero").replaceChildren();$("travel-url").value="";$("travel-msg").textContent="";
     projOn = false; settings = {}; homeStat.plan = "";
     MODS.forEach(m => { $("m-" + m.key).textContent = ""; });
     $("sheets-list").textContent = ""; $("sheets-count").textContent = ""; $("sheets-empty").hidden = false;
@@ -1376,7 +1593,11 @@ window.FIREBASE_CONFIG = {
     view = v;
     $("admin").hidden = !isAdmin || v !== "admin";
     $("admin-home").hidden = !isAdmin || v !== "home";
-    $("admin-link").hidden = !isAdmin;
+    $("go-home").hidden=!isFull;
+    $("tabs").hidden=v!=="ledger";
+    document.querySelector(".planbar").hidden=v!=="plan";
+    travelNav.hidden=v!=="honeymoon";
+    if(v==="honeymoon"&&isFull)renderTravel();
     $("budget-import").hidden=!isAdmin;
     $("view-home").hidden = v !== "home";
     $("view-ledger").hidden = v !== "ledger";
@@ -1384,7 +1605,7 @@ window.FIREBASE_CONFIG = {
     $("view-honeymoon").hidden = v !== "honeymoon";
     $("view-title").textContent = VIEWS[v];
     $("view-hint").hidden = v !== "ledger";
-    $("nav").hidden = !isFull || v === "home";
+    $("nav").hidden = v === "home";
     [...$("nav").children].forEach(a => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     scrollTo(0, 0);
   }
@@ -1393,7 +1614,6 @@ window.FIREBASE_CONFIG = {
     route();
   }
   // 사이트에 들어오면 항상 첫 화면(큰 탭 3개)부터 보여 준다.
-  if (location.hash && location.hash !== "#admin" && location.hash !== "#plan") history.replaceState(null, "", location.pathname + location.search);
   addEventListener("hashchange", route);
 
   renderAll();
