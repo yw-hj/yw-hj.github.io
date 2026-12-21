@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>축의금 접수 장부</title>
-<meta name="claude:search" content="결혼식 축의대에서 축의금을 접수하고 정산하는 장부. 신랑측과 신부측을 나눠 하객 이름, 관계, 금액, 식권 수, 현금·계좌이체 여부를 입력하면 봉투 번호가 자동으로 붙고 합계가 바로 계산된다. 이름 검색, 수정, 삭제, 답례 체크, 엑셀용 CSV 내보내기, 구글 시트용 복사, 백업 파일 저장과 불러오기를 지원한다. 로그인 없이 브라우저에서 바로 쓰는 단일 파일. 축의금 명부, 부조금 관리, 웨딩 방명록 장부.">
+<meta name="claude:search" content="결혼식 축의대에서 축의금을 접수하고 정산하는 장부. 신랑측과 신부측을 나눠 하객 이름, 관계, 금액, 식권 수, 현금·계좌이체 여부를 입력하면 봉투 번호가 자동으로 붙고 합계가 바로 계산된다. 이름 검색, 수정, 삭제, 답례 체크, 엑셀용 CSV 내보내기, 구글 시트용 복사, 백업 파일 저장과 불러오기를 지원한다. Google 계정으로 가입 신청을 하고 관리자가 승인한 사람만 들어올 수 있으며, 승인된 기기끼리 실시간으로 공유된다. 축의금 명부, 부조금 관리, 웨딩 방명록 장부.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -33,7 +33,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5}
+body{padding:0 0 1px;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5}
 .wrap{max-width:1120px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:20px}
 header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
 h1{font-family:var(--font-display);font-size:28px;margin:0;letter-spacing:-.01em;text-wrap:balance}
@@ -97,6 +97,21 @@ button{font:inherit}
 .tools{display:flex;flex-wrap:wrap;gap:8px;flex:1;justify-content:flex-end;min-width:220px}
 .tools input[type=search]{flex:1;min-width:140px;max-width:220px}
 .btn[hidden]{display:none}
+.wrap[hidden],.gate[hidden],.panel[hidden]{display:none}
+.gate{max-width:440px;width:calc(100% - 32px);margin:10vh auto 0;display:flex;flex-direction:column;gap:14px;text-align:center}
+.gate p{margin:0;color:var(--muted)}
+.gate-outer{padding:0 16px}
+.userbar{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);flex-basis:100%;justify-content:flex-end}
+.userbar .btn{padding:5px 10px;font-size:13px}
+.ulist{display:flex;flex-direction:column}
+.urow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.urow:last-child{border-bottom:0}
+.urow .em{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.urow .act{display:flex;gap:6px;align-items:center}
+.urow .act .btn{padding:5px 10px;font-size:13px}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.pill.wait{background:var(--warn-soft);color:var(--warn)}
+.pill.ok{background:var(--groom-soft);color:var(--ok)}
 .gs{margin:0 0 12px;padding:10px 14px;border-radius:8px;background:var(--groom-soft);color:var(--ink);font-size:14px;overflow-wrap:anywhere}
 .gs[hidden]{display:none}
 .gs.err{background:var(--warn-soft);color:var(--warn)}
@@ -123,10 +138,18 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="gate panel" id="gate">
+  <h1>축의금 접수 장부</h1>
+  <p id="gate-text">확인하는 중입니다.</p>
+  <button type="button" class="btn primary" id="signin" hidden>Google 계정으로 로그인</button>
+  <button type="button" class="btn" id="signout-gate" hidden>다른 계정으로 로그인</button>
+  <p class="msg err" id="gate-err" role="status"></p>
+</div>
+<div class="wrap" id="app" hidden>
   <header>
     <h1>축의금 접수 장부</h1>
-    <p>봉투에 번호를 적고, 같은 번호로 접수하세요. 입력 즉시 이 기기의 브라우저에 저장됩니다.</p>
+    <p>봉투에 번호를 적고, 같은 번호로 접수하세요. 입력 즉시 저장되고, 승인된 사람의 기기에 함께 보입니다.</p>
+    <div class="userbar"><span id="who"></span><button type="button" class="btn" id="signout">로그아웃</button></div>
   </header>
   <div class="banner" id="banner" hidden></div>
 
@@ -211,6 +234,11 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
         <div class="tile bride"><span class="k">신부측</span><span class="v" id="s-bride">0원</span><span class="s" id="s-bride-n">0건</span></div>
       </section>
 
+      <section class="panel" id="admin" hidden>
+        <div class="list-head"><h2>가입 승인</h2><span class="next-no" id="admin-count"></span></div>
+        <div class="ulist" id="users"></div>
+      </section>
+
       <section class="panel">
         <div class="list-head">
           <div class="tabs" id="tabs">
@@ -243,6 +271,20 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
   </div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// Firebase 웹 앱 설정. 공개되어도 되는 값이며, 접근 제어는 Firestore 보안 규칙이 한다.
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA4JXTC73i7JYezR4hdb2VXzL6347jPHnU",
+  authDomain: "wedding-a73a4.firebaseapp.com",
+  projectId: "wedding-a73a4",
+  storageBucket: "wedding-a73a4.firebasestorage.app",
+  messagingSenderId: "698343071273",
+  appId: "1:698343071273:web:76cb6b263442c0c0cbc638"
+};
+</script>
 <script>
 (function(){
   "use strict";
@@ -414,7 +456,7 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
   }
   function fail(e){
     const code = e && e.code;
-    msg(code === "invalid_argument" ? "저장할 권한이 없습니다. 장부 주인에게 편집 권한을 요청하세요."
+    msg((code === "invalid_argument" || code === "permission-denied") ? "저장할 권한이 없습니다. 관리자에게 승인 상태를 확인해 주세요."
       : code === "quota_exceeded" ? "저장 공간이 가득 찼습니다. 오래된 항목을 지운 뒤 다시 시도하세요."
       : "저장하지 못했습니다. 위 안내를 확인하고 다시 눌러주세요.", "err");
   }
@@ -529,20 +571,23 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
     gsMsg("백업 파일을 내려받았습니다. 다른 기기에서는 백업 불러오기로 이어서 쓸 수 있습니다.");
   }
   async function doRestore(file){
+    if (!col){ gsMsg("장부에 들어온 뒤에 불러올 수 있습니다.", "err"); return; }
     try {
       const data = JSON.parse(await file.text());
       const list = Array.isArray(data) ? data : data && data.gifts;
       if (!Array.isArray(list)) throw new Error("format");
-      let added = 0, updated = 0;
+      let n = 0, batch = fdb.batch(), inBatch = 0;
+      const jobs = [];
       for (const d of list){
         if (!d || typeof d !== "object") continue;
-        const g = clean(d, typeof d.id === "string" && d.id ? d.id : newId());
-        const i = gifts.findIndex(x => x.id === g.id);
-        if (i >= 0){ gifts[i] = g; updated++; } else { gifts.push(g); added++; }
+        const g = clean(d, typeof d.id === "string" && /^[A-Za-z0-9_-]+$/.test(d.id) ? d.id : newId()), id = g.id;
+        delete g.id;
+        batch.set(base.doc(id), g); n++; inBatch++;
+        if (inBatch === 400){ jobs.push(batch.commit()); batch = fdb.batch(); inBatch = 0; }
       }
-      if (!persist()) return;
-      renderAll();
-      gsMsg("백업에서 " + added + "건을 추가하고 " + updated + "건을 덮어썼습니다.");
+      if (inBatch) jobs.push(batch.commit());
+      Promise.all(jobs).catch(fail);
+      gsMsg("백업에서 " + n + "건을 불러왔습니다. 같은 접수는 덮어썼습니다.");
     } catch(e){ gsMsg("백업 파일을 읽지 못했습니다. 이 장부의 백업 저장으로 만든 .json 파일을 골라 주세요.", "err"); }
   }
   $("gsheet").addEventListener("click", copyForSheets);
@@ -568,42 +613,132 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
   });
   $("export").addEventListener("click", doExport);
 
-  // ---------- 저장소: 이 브라우저의 localStorage ----------
-  const KEY = "wedding-gift-ledger-v1";
-  function newId(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
-  function readStore(){
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return [];
-    const list = JSON.parse(raw);
-    return Array.isArray(list) ? list.filter(d => d && typeof d.id === "string").map(d => clean(d, d.id)) : [];
+  // ---------- 저장소: Firebase (로그인 · 승인 · 공유 저장) ----------
+  const gate = $("gate"), app = $("app");
+  let fdb = null, auth = null, base = null, me = null, isAdmin = false;
+  let unsubGifts = null, unsubMe = null, unsubUsers = null, pendTimer = null;
+
+  function showGate(text, opts){
+    opts = opts || {};
+    app.hidden = true; gate.hidden = false;
+    $("gate-text").textContent = text;
+    $("signin").hidden = !opts.signin; $("signout-gate").hidden = !opts.signout;
   }
-  function persist(){
-    try { localStorage.setItem(KEY, JSON.stringify(gifts)); return true; }
-    catch(e){ banner("이 브라우저에 저장하지 못했습니다. 저장 공간이 가득 찼거나 사생활 보호 모드일 수 있습니다. 엑셀용 내보내기로 지금 내용을 먼저 받아 두세요."); return false; }
+  function gateErr(t){ $("gate-err").textContent = t || ""; }
+  function newId(){ return base.doc().id; }
+
+  function enter(){
+    if (unsubGifts) return;
+    gate.hidden = true; app.hidden = false; gateErr("");
+    $("who").textContent = (me.displayName || me.email || "") + (isAdmin ? " · 관리자" : "");
+    // 인터넷이 끊겨도 입력이 멈추지 않도록 서버 응답을 기다리지 않는다. 연결되면 자동으로 올라간다.
+    col = { doc(id){
+      const r = id ? base.doc(id) : base.doc();
+      const fire = p => { p.catch(fail); return Promise.resolve(); };
+      return { id: r.id, set: d => fire(r.set(d)), update: d => fire(r.update(d)), delete: () => fire(r.delete()) };
+    } };
+    unsubGifts = base.onSnapshot({includeMetadataChanges: true}, snap => {
+      gifts = snap.docs.map(d => clean(d.data(), d.id)); loaded = true;
+      if (snap.metadata.hasPendingWrites){
+        if (!pendTimer) pendTimer = setTimeout(() => banner("인터넷 연결이 불안정해 아직 서버에 올라가지 않은 접수가 있습니다. 이 기기에는 저장되어 있고, 연결되면 자동으로 올라갑니다."), 4000);
+      } else { clearTimeout(pendTimer); pendTimer = null; banner(""); }
+      renderAll();
+    }, () => banner("명부를 불러오지 못했습니다. 승인이 취소되었거나 연결이 끊겼습니다. 새로 고침해 주세요."));
+    if (isAdmin) watchUsers();
   }
-  function commit(next){
-    const prev = gifts; gifts = next;
-    if (!persist()){ gifts = prev; throw {code:"storage"}; }
-    renderAll();
+  function leave(){
+    if (unsubGifts){ unsubGifts(); unsubGifts = null; }
+    if (unsubUsers){ unsubUsers(); unsubUsers = null; }
+    clearTimeout(pendTimer); pendTimer = null;
+    gifts = []; loaded = false; col = null; editingId = null; armedId = null;
+    $("admin").hidden = true; banner(""); renderAll();
   }
-  col = { doc(id){
-    id = id || newId();
-    return {
-      async set(d){ const g = clean(d, id), i = gifts.findIndex(x => x.id === id); commit(i >= 0 ? gifts.map(x => x.id === id ? g : x) : gifts.concat(g)); },
-      async update(d){ commit(gifts.map(x => x.id === id ? clean({...x, ...d}, id) : x)); },
-      async delete(){ commit(gifts.filter(x => x.id !== id)); }
-    };
-  } };
-  try {
-    gifts = readStore(); loaded = true;
-    const probe = KEY + "-probe"; localStorage.setItem(probe, "1"); localStorage.removeItem(probe);
-  } catch(e){
-    loaded = true;
-    banner("이 브라우저에서는 저장이 되지 않습니다. 사생활 보호(시크릿) 모드를 끄고 일반 창에서 다시 열어 주세요.");
-    $("save").disabled = true;
+
+  function watchUsers(){
+    $("admin").hidden = false;
+    const users = fdb.collection("users");
+    const act = p => p.catch(() => gsMsg("변경하지 못했습니다. 연결을 확인하고 다시 눌러주세요.", "err"));
+    unsubUsers = users.onSnapshot(snap => {
+      const box = $("users"); box.textContent = "";
+      const list = snap.docs.map(d => ({...d.data(), id: d.id}))
+        .sort((a, b) => (a.approved === true) - (b.approved === true) || String(a.requestedAt || "").localeCompare(String(b.requestedAt || "")));
+      $("admin-count").textContent = "승인 대기 " + list.filter(u => u.approved !== true).length + "명";
+      if (!list.length){ box.textContent = "아직 가입 신청이 없습니다."; return; }
+      for (const u of list){
+        const row = document.createElement("div"); row.className = "urow";
+        const who = document.createElement("div"), nm = document.createElement("div"), em = document.createElement("div");
+        nm.className = "nm"; nm.textContent = String(u.name || "(이름 없음)") + (me && u.id === me.uid ? " (나)" : "");
+        em.className = "em"; em.textContent = String(u.email || "");
+        who.append(nm, em);
+        const a = document.createElement("div"); a.className = "act";
+        const pill = document.createElement("span"), ok = u.approved === true;
+        pill.className = "pill " + (ok ? "ok" : "wait"); pill.textContent = ok ? "승인됨" : "승인 대기";
+        a.append(pill);
+        const mk = (label, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (cls ? " " + cls : ""); b.textContent = label; b.addEventListener("click", fn); a.append(b); };
+        if (!ok){
+          mk("승인", () => act(users.doc(u.id).update({approved: true})));
+          mk("거절", () => act(users.doc(u.id).delete()));
+        } else if (!(me && u.id === me.uid)){
+          mk("승인 취소", () => act(users.doc(u.id).update({approved: false})));
+        }
+        row.append(who, a); box.append(row);
+      }
+    }, () => { $("admin").hidden = true; });
   }
-  addEventListener("storage", e => { if (e.key === KEY){ try { gifts = readStore(); renderAll(); } catch(_){} } });
+
+  async function onUser(user){
+    if (unsubMe){ unsubMe(); unsubMe = null; }
+    leave(); me = user; isAdmin = false;
+    if (!user){
+      showGate("승인된 사람만 들어올 수 있습니다. Google 계정으로 로그인하면 관리자에게 가입 신청이 전달됩니다.", {signin: true});
+      return;
+    }
+    showGate("확인하는 중입니다.");
+    try { await fdb.doc("meta/admin").get(); isAdmin = true; } catch(e){ isAdmin = false; }
+    if (me !== user) return;
+    const ref = fdb.collection("users").doc(user.uid);
+    try {
+      const snap = await ref.get();
+      if (!snap.exists) await ref.set({name: user.displayName || "", email: user.email || "", approved: false, requestedAt: new Date().toISOString()});
+      if (isAdmin && !(snap.exists && snap.data().approved === true)) await ref.update({approved: true});
+    } catch(e){ /* 오프라인이면 아래 구독이 이 기기에 남은 기록으로 답한다 */ }
+    if (me !== user) return;
+    const label = user.displayName || user.email || "";
+    unsubMe = ref.onSnapshot(snap => {
+      if (me !== user) return;
+      if (isAdmin || (snap.exists && snap.data().approved === true)) enter();
+      else { leave(); showGate(label + " 님, 가입 신청이 접수되었습니다. 관리자가 승인하면 이 화면이 자동으로 장부로 바뀝니다.", {signout: true}); }
+    }, () => showGate("승인 상태를 확인하지 못했습니다. 인터넷 연결을 확인하고 새로 고침해 주세요.", {signout: true}));
+  }
+
+  $("signin").addEventListener("click", async () => {
+    gateErr("");
+    try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
+    catch(e){
+      const c = e && e.code;
+      gateErr(c === "auth/popup-blocked" ? "팝업이 차단되었습니다. 브라우저에서 팝업을 허용한 뒤 다시 눌러주세요."
+        : c === "auth/unauthorized-domain" ? "이 주소가 Firebase의 승인된 도메인에 등록되지 않았습니다. 관리자에게 알려주세요."
+        : c === "auth/operation-not-allowed" ? "Firebase에서 Google 로그인이 켜져 있지 않습니다. 관리자에게 알려주세요."
+        : (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") ? ""
+        : "로그인하지 못했습니다. 카카오톡 등 앱 안의 브라우저라면 크롬이나 사파리에서 이 주소를 열어 주세요.");
+    }
+  });
+  const signOut = () => auth && auth.signOut();
+  $("signout").addEventListener("click", signOut);
+  $("signout-gate").addEventListener("click", signOut);
+
   renderAll();
+  (function boot(){
+    const cfg = window.FIREBASE_CONFIG;
+    if (!cfg){ showGate("아직 Firebase 설정이 연결되지 않았습니다."); return; }
+    if (!window.firebase){ showGate("필요한 파일을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로 고침해 주세요."); return; }
+    try {
+      firebase.initializeApp(cfg); auth = firebase.auth(); fdb = firebase.firestore();
+      fdb.enablePersistence({synchronizeTabs: true}).catch(() => {});
+      base = fdb.collection("gifts");
+      auth.onAuthStateChanged(onUser);
+    } catch(e){ showGate("Firebase 설정이 올바르지 않습니다. 관리자에게 알려주세요."); }
+  })();
 })();
 </script>
 
