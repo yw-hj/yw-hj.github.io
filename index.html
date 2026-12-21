@@ -290,6 +290,24 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
 .trip-dates{font-size:13px}
 }
 @media(max-width:360px){#nav .planbar{grid-template-columns:1fr 1fr}}
+.stays{display:grid;gap:18px;margin-bottom:18px}
+.stay-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;grid-template-columns:minmax(220px,36%) minmax(0,1fr);background:var(--surface)}
+.stay-card figure{margin:0;position:relative;min-height:245px;background:var(--bg)}
+.stay-card img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
+#travel-body .stay-card figure a{position:absolute;bottom:10px;left:10px;padding:5px 9px;background:#102724dc;border-radius:7px;color:white;font-size:12px}
+.stay-info{padding:21px;line-height:1.55;overflow-wrap:anywhere}
+.stay-label{color:var(--ok);font-weight:700;font-size:14px}
+.stay-info h3{margin:4px 0 0;font:700 22px var(--font-display)}
+.stay-sub,.stay-address{font-size:14px;color:var(--muted)}
+.stay-date{margin:12px 0 5px;font-weight:600}
+.stay-number{margin:5px 0;font-size:14px}
+.stay-act{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0}
+#travel-body .stay-act a{border:1px solid var(--line);padding:10px;border-radius:9px;color:var(--ink);text-decoration:none;font-weight:600}
+#travel-body .stay-act a:first-child{background:#175446;color:white}
+.stay-map,.stay-extra{border-top:1px solid var(--line);padding:9px 0;font-size:14px}
+.stay-map iframe{border:0;width:100%;height:250px;margin-top:8px}
+.stay-ref,.stay-edit{cursor:pointer;font-size:14px}
+@media(max-width:680px){.stay-card{grid-template-columns:minmax(0,1fr)}.stay-card figure{min-height:180px;aspect-ratio:1.8;width:100%}.stay-info{padding:14px}.stay-info h3{font-size:19px}#travel-body .stay-act a{font-size:13px;padding:10px 7px}}
 </style>
 </head>
 <body>
@@ -486,6 +504,11 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
       <p>시트 9개를 한 번에 저장합니다. 직접 추가한 일정과 경비는 따로 유지됩니다.</p>
       <div class="strip"><div class="field"><label for="travel-url">여행 구글시트 링크</label><input id="travel-url" type="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/…"></div><button type="button" class="btn primary" id="travel-load">여행 자료 가져오기</button></div>
       <p id="travel-msg" role="status"></p>
+      <details class="stay-edit"><summary>예약 숙소 연락처 및 사진 관리</summary>
+      <label for="stay-input">숙소당 한 줄씩 입력하세요. 같은 이름은 갱신됩니다.</label>
+      <p>시트 숙소명 | 현지명 | 주소 | 국제전화 | 사진 URL | 숙소 URL | 사진 출처 URL</p>
+      <textarea id="stay-input" rows="4" style="width:100%"></textarea>
+      <button type="button" id="stay-save" class="btn">숙소 정보 저장</button><p id="stay-result" role="status"></p></details>
     </section>
     <section class="panel strip">
       <div class="field"><label for="set-trip-dest">여행지</label><input type="text" id="set-trip-dest" maxlength="60" placeholder="예: 하와이"></div>
@@ -1413,12 +1436,52 @@ window.FIREBASE_CONFIG = {
   const travelNav=$("trip-nav");
   travelLabels.forEach((label,i)=>{
     const b=el("button",null,label);b.type="button";
-    b.onclick=()=>{travelPage=i;travelFilter="";renderTravel()};travelNav.append(b)
+    b.onclick=()=>{travelPage=i;travelFilter=i===2?"예약완료":"";if(location.hash==="#stays"&&i!==2)history.replaceState(null,"","#honeymoon");renderTravel()};travelNav.append(b)
   });
+
+  let stayDirectory=[];
+  const stayKey=r=>String(r[5]||"").trim().split("\n")[0].trim();
+  const safeStayUrl=v=>{try{const url=new URL(v);return url.protocol==="https:"&&!url.username&&!url.password?url.href:""}catch{return ""}};
+  $("stay-save").onclick=async()=>{
+    const out=$("stay-result");
+    if(!isAdmin||!travelBook)return;
+    try{
+      const entries=$("stay-input").value.trim().split(/\r?\n/).map(line=>line.split("|").map(v=>v.trim()));
+      if(entries.some(a=>a.length!==7||!travelBook.sheets[4].some(r=>stayKey(r)===a[0]&&r[11]==="예약완료")||!a[1]||!a[2]||!/^\+[\d ]{8,24}$/.test(a[3])||!a.slice(4).every(safeStayUrl)))throw Error("항목 또는 숙소 이름을 확인해 주세요.");
+      const result=stayDirectory.filter(old=>!entries.some(a=>a[0]===old[0])).concat(entries);
+      await travelRef().update({stayDirectory:JSON.stringify(result)});
+      $("stay-input").value="";out.textContent=entries.length+"개 숙소 정보 저장 완료";
+    }catch(e){out.textContent=e.code||e.message}
+  };
+  function stayCard(r,entry,booking,more){
+    const [key,name,address,phone,photo,website,credit]=entry;
+    const query=encodeURIComponent(name+", "+address);
+    const article=el("article","stay-card"),info=el("div","stay-info");
+    const image=el("img");image.alt=name+" 숙소 대표 사진";image.referrerPolicy="no-referrer";
+    image.onerror=()=>{image.hidden=true};
+    image.src=safeStayUrl(photo);
+    const fig=el("figure");fig.append(image,travelLink("대표 사진 출처 ↗",safeStayUrl(credit)));
+    const title=el("div","stay-label",r[3]+"  /  "+r[2]+"박");
+    info.append(title,el("h3",null,name),el("div","stay-sub",key),el("p","stay-date",r[0]+"  →  "+r[1]),el("div","stay-address",address));
+    const tel=travelLink(phone,"tel:"+phone.replace(/\s/g,""));tel.removeAttribute("target");
+    const telLine=el("div","stay-number","숙소 전화  ");telLine.append(tel);info.append(telLine);
+    if(booking){
+      const ref=el("details","stay-ref");ref.append(el("summary",null,"예약번호 보기"),el("strong",null,booking));info.append(ref);
+    }else info.append(el("div","stay-sub","예약번호 미기재"));
+    const act=el("div","stay-act");
+    act.append(travelLink("Google 지도 ↗","https://www.google.com/maps/search/?api=1&query="+query),travelLink("길찾기 ↗","https://www.google.com/maps/dir/?api=1&destination="+query),travelLink("숙소 정보 ↗",safeStayUrl(website)));
+    const map=el("details","stay-map");map.append(el("summary",null,"지도 펼치기"));
+    map.ontoggle=()=>{if(map.open&&!map.querySelector("iframe")){
+      const frame=el("iframe");frame.title=name+" 위치";frame.referrerPolicy="no-referrer";frame.src="https://maps.google.com/maps?q="+query+"&z=16&output=embed";map.append(frame)
+    }};
+    info.append(act,map,more);article.append(fig,info);return article
+  }
+
   function travelLoad(){
     travelReady=false;
     projSubs.push(travelRef().onSnapshot(s=>{
       travelReady=true;
+      try{stayDirectory=JSON.parse(s.data()?.stayDirectory||"[]");if(!Array.isArray(stayDirectory))stayDirectory=[]}catch{stayDirectory=[]}
       travelBook=s.exists?JSON.parse(s.data().grid):null;
       renderTravel();
     },()=>{$("travel-body").textContent="여행 자료를 읽을 수 없습니다. 접근 권한을 확인해 주세요."}));
@@ -1451,7 +1514,7 @@ window.FIREBASE_CONFIG = {
       for(let j=0;j<9;j+=3)await Promise.all([pull(j),pull(j+1),pull(j+2)]);
       if(!isAdmin||me?.uid!==uid||!projOn)return;
       const grid=JSON.stringify({id,sheets});
-      await travelRef().set({kind:"travelBook",grid});
+      await travelRef().set({kind:"travelBook",grid},{merge:true});
       $("travel-url").value="";msg.textContent="9개 탭 저장 완료";
     }catch(e){msg.textContent=e.code?"저장 실패 ("+e.code+")":e.message}
     finally{btn.disabled=false}
@@ -1521,7 +1584,7 @@ window.FIREBASE_CONFIG = {
       });
       body.append(el("p","trip-note","장소를 누르면 이동 방법과 예약 메모가 열립니다. 아래에서 별도 일정을 추가할 수 있습니다."));return;
     }
-    if(p!==0)body.append(el("p","trip-note",s[idx][1]?.[0]||""));
+    if(p!==0&&p!==2)body.append(el("p","trip-note",s[idx][1]?.[0]||""));
     if(p===6){
       const total=rows.at(-1),stats=el("div","trip-money");
       [2,4,5].forEach((j,k)=>{const div=el("div");div.append(el("span",null,["원화 결제","유로 합계","숙박 도시세"][k]),el("strong",null,total[j]||"—"));stats.append(div)});body.append(stats);
@@ -1537,8 +1600,23 @@ window.FIREBASE_CONFIG = {
       choices(["",...values].map(v=>[v,v||"전체"]),travelFilter,v=>travelFilter=v);
       if(travelFilter)visible=visible.filter(r=>travelFilter==="비교 후보"?r[11]!=="예약완료":r[key]===travelFilter);
     }
-    const grid=el("div","trip-grid");body.append(grid);
+    const grid=el("div","trip-grid"),stays=el("div","stays");
+    if(p===2){
+      body.append(stays);
+      if(travelFilter!=="예약완료"&&stayDirectory.length)body.append(el("h3","trip-day","비교 후보"));
+    }
+    body.append(grid);
     visible.forEach(r=>{
+      if(p===2&&r[11]==="예약완료"){
+        const entry=stayDirectory.find(a=>Array.isArray(a)&&a[0]===stayKey(r)&&a.length===7&&a.slice(4).every(safeStayUrl)&&/^\+[\d ]{8,24}$/.test(a[3]));
+        if(entry){
+          const reservation=records(6).find(x=>x[4]==="예약완료"&&x[5]&&String(x[2]||"").includes(stayKey(r)));
+          const more=el("details","stay-extra");more.append(el("summary",null,"숙박 상세 정보"));
+          details(more,r,[0,1,2,3,5,6,7,9]);
+          if(r[7]&&String(r[7]).replace(/\D/g,"")!==entry[3].replace(/\D/g,""))more.append(el("p","trip-note","시트에 적힌 번호와 달라 숙소 공식 대표번호를 표시합니다."));
+          stays.append(stayCard(r,entry,reservation?.[5],more));return;
+        }
+      }
       const k=p===2?5:p===6?0:1,tag=p===2?r[11]:p===3?r[0]:p===4?r[4]:p===5?r[4]:r[7];
       const card=el("details","trip-card"),title=el("summary");
       if(tag)title.append(el("small",/예약완료|^확정$/.test(tag)?"confirmed":"",tag));
@@ -1580,6 +1658,7 @@ window.FIREBASE_CONFIG = {
   }
   function stopProjects(){
     projSubs.splice(0).forEach(u => u());
+    stayDirectory=[];$("stay-input").value="";$("stay-result").textContent="";
     travelBook=null;travelReady=false;chosenDay="";travelFilter="";travelPage=1;
     $("travel-body").replaceChildren();$("travel-hero").replaceChildren();$("travel-url").value="";$("travel-msg").textContent="";
     projOn = false; settings = {}; homeStat.plan = "";
@@ -1588,6 +1667,7 @@ window.FIREBASE_CONFIG = {
   }
   function route(){
     let v = location.hash.slice(1) || "home";
+    if(v==="stays"){v="honeymoon";travelPage=2;travelFilter="예약완료"}
     if (!Object.hasOwn(VIEWS,v) || (v === "admin" && !isAdmin)) v = "home";
     if (!isFull) v = "ledger";
     view = v;
