@@ -122,6 +122,12 @@ button{font:inherit}
 .mactions .primary{padding:9px 14px;flex:1}
 .mfoot{color:var(--muted);font-size:13px;margin:0 0 10px;font-variant-numeric:tabular-nums}
 .mlist{display:flex;flex-direction:column}
+.sheet{border-bottom:1px solid var(--line)}
+.sheet:last-child{border-bottom:0}
+.sheet summary{padding:12px 0;cursor:pointer;font-weight:600}
+.sheet .wrap{overflow:auto;max-height:70vh;margin-bottom:12px;border:1px solid var(--line);border-radius:8px}
+.sheet table{border-collapse:collapse;font-size:13px}
+.sheet td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;white-space:pre-wrap;min-width:60px;max-width:320px;overflow-wrap:anywhere}
 .mrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
 .mrow:last-child{border-bottom:0}
 .mrow input[type=checkbox]{width:18px;height:18px;margin-top:3px;accent-color:var(--ok);flex:none}
@@ -326,6 +332,11 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
     <section class="panel" id="m-planTasks"></section>
     <section class="panel" id="m-planBudget"></section>
     <section class="panel" id="m-planPack"></section>
+    <section class="panel">
+      <div class="list-head"><h2>시트 자료</h2><span class="next-no" id="sheets-count"></span></div>
+      <div id="sheets-list"></div>
+      <div class="empty" id="sheets-empty">아직 가져온 시트가 없습니다. 위의 "시트 내용 가져오기"로 넣으세요.</div>
+    </section>
   </div>
 
   <div class="view" id="view-honeymoon" hidden>
@@ -832,7 +843,7 @@ window.FIREBASE_CONFIG = {
 
   const MODS = [
     { key: "planTasks", col: "planTasks", title: "웨딩 준비 체크리스트", emptyText: "아직 항목이 없습니다. 위에서 추가하거나 시트 내용을 가져오세요.",
-      filter: r => r.kind !== "pack", base: {kind: "task"},
+      filter: r => r.kind !== "pack" && r.kind !== "sheet", base: {kind: "task"},
       fields: [
         {k: "title", l: "항목", t: "text", req: true, ph: "예: 예식장 예약"},
         {k: "due", l: "스케줄", t: "date"},
@@ -1092,12 +1103,37 @@ window.FIREBASE_CONFIG = {
     if (projOn) return;
     projOn = true;
     MODS.forEach(makeModule);
+    let sheetSig = null;
+    projSubs.push(fdb.collection("planTasks").limit(1000).onSnapshot(snap => {
+      const docs = snap.docs.map(d => ({...d.data(), id: d.id})).filter(r => r.kind === "sheet").sort(byOrder);
+      const sig = docs.map(r => r.id + ":" + String(r.grid || "").length).join("|");
+      if (sig === sheetSig) return;
+      sheetSig = sig;
+      const list = $("sheets-list"); list.textContent = "";
+      $("sheets-count").textContent = docs.length ? docs.length + "개 탭" : "";
+      $("sheets-empty").hidden = docs.length > 0;
+      docs.forEach(r => {
+        const det = el("details", "sheet"); det.append(el("summary", null, String(r.title || "")));
+        let built = false;
+        det.addEventListener("toggle", () => {
+          if (!det.open || built) return;
+          built = true;
+          let grid = [];
+          try { grid = JSON.parse(r.grid); } catch (e) {}
+          const wrap = el("div", "wrap"), table = el("table");
+          (Array.isArray(grid) ? grid : []).forEach(row => { const tr = el("tr"); (Array.isArray(row) ? row : []).forEach(c => tr.append(el("td", null, String(c)))); table.append(tr); });
+          wrap.append(table); det.append(wrap);
+        });
+        list.append(det);
+      });
+    }, () => {}));
     projSubs.push(fdb.doc("settings/main").onSnapshot(snap => { settings = snap.exists ? {...snap.data()} : {}; drawSettings(); }, () => {}));
   }
   function stopProjects(){
     projSubs.splice(0).forEach(u => u());
     projOn = false; settings = {}; homeStat.plan = "";
     MODS.forEach(m => { $("m-" + m.key).textContent = ""; });
+    $("sheets-list").textContent = ""; $("sheets-count").textContent = ""; $("sheets-empty").hidden = false;
   }
   function route(){
     let v = location.hash.slice(1) || "home";
