@@ -322,6 +322,26 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
 .guide-links a{padding:8px 10px;background:var(--bg);border-radius:7px}
 #nav #trip-nav button{padding:9px 10px}
 @media(max-width:800px){#nav #trip-nav button{padding:7px 1px}#nav #trip-nav button:last-child{grid-column:1/-1}}
+.ev-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.ev-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:var(--surface)}
+.ev-card figure{position:relative;margin:0;aspect-ratio:2/1;background:var(--bg)}
+.ev-card img{width:100%;height:100%;position:absolute;object-fit:cover;inset:0}
+.ev-card figure b,#travel-body .ev-card figure a{position:absolute;left:12px;top:12px;border-radius:8px;color:white;background:#155447;padding:6px 11px;font-size:13px}
+.ev-card:nth-child(2) figure b{background:#244975}
+#travel-body .ev-card figure a{top:auto;bottom:8px;right:8px;left:auto;background:#111b;font-size:11px;padding:3px 7px}
+.ev-content{display:flex;flex-direction:column;flex:1;padding:18px;gap:9px}
+.ev-brand,.ev-price span,.ev-content small,.ev-specs span{font-size:13px;color:var(--muted);line-height:1.55}
+.ev-content h3{font:700 23px var(--font-body);margin:0}
+.ev-content p{margin:4px 0;line-height:1.6;font-size:15px}
+.ev-price,.ev-links{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ev-price strong{font-size:23px;color:var(--ok)}
+.ev-specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bg);border-radius:10px;padding:12px 0;text-align:center}
+.ev-specs div{display:grid;gap:4px}.ev-specs div+div{border-left:1px solid var(--line)}
+.ev-links{margin-top:auto;padding-top:8px;justify-content:flex-start;gap:13px}
+#travel-body .ev-links a:first-child{background:#165346;padding:11px 13px;border-radius:9px;color:white;text-decoration:none}
+#travel-body .ev-card:nth-child(2) .ev-links a:first-child{background:#244975}
+.ev-extra summary{background:var(--bg);padding:13px;border-radius:9px;font-weight:600}
+@media(max-width:760px){.ev-duo{grid-template-columns:1fr}.ev-content{padding:14px}.ev-specs span{font-size:12px}.ev-specs strong{font-size:14px}}
 </style>
 </head>
 <body>
@@ -1551,13 +1571,34 @@ window.FIREBASE_CONFIG = {
     function section(h,t,links=[]){
       const block=el("section","guide-block");block.append(el("h3",null,h),el("p",null,t));
       const actions=el("div","guide-links");for(const [name,url] of links)actions.append(typeof url==="number"?guideLink(name,url):travelLink(name+" ↗",url));
-      block.append(actions);body.append(block);
+      block.append(actions);extra.append(block);
     }
     const map=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
-    section("추천  /  Europcar 피렌체 공항 FLR","전기차 취급 지점. 매일 08:00~23:00, 24시간 반납 안내. 공항에서 빌리고 같은 지점에 돌려주면 도심 교통제한구역 진입을 줄일 수 있습니다. 반납 후 로마행 열차까지 충전, 검차, 시내 이동 시간을 확보하세요.",[["공항 지점과 예약",12],["위치",map("Europcar Firenze aeroporto Via Palagio degli Spini")],["전화 +39 055 318609","tel:+39055318609"]]);
-    section("대안  /  Firenze Centro","Borgo Ognissanti 153/R. 목요일 08:00~18:00, 토요일 08:00~16:30. 역과 가깝지만 전기차 재고와 ZTL 반납 경로를 먼저 확인하세요. 마지막 날 The Mall에서 14시 출발이면 충전과 반납 시간이 빠듯합니다.",[["시내 지점",30],["위치",map("Borgo Ognissanti 153/R Firenze Europcar")]]);
-    section("두 사람과 큰 캐리어 2개 기준","1순위 Model Y Long Range급은 고속도로 참고 주행거리 346km, 짐 4개. 좁은 길과 주차가 우선이면 Jeep Avenger 전기차급은 260km, 짐 3개. 업체 안내 기준이며 짐 규격, 날씨, 속도에 따라 달라집니다. 차종 지정 여부와 순수 전기차 보장 문구를 확인하세요.",[["Model Y급",50],["Avenger급",43]]);
-    section("대여료 및 충전비 예시","공항 인근 2026년 12월 28~31일 공개 사례는 Fiat 500e급 €91, e-208급 €98로 보증금 €400~500, 자기부담금 €1,600입니다. 3월 실제 견적이나 추천 SUV 가격은 아닙니다. 충전비는 400km × 18kWh/100km × €0.80로 약 €58을 가정했습니다. 보험, 통행료, 주차비 별도.",[["참고 가격",59],["반납 충전 규정",32]]);
+    const cars=el("div","ev-duo");
+    body.append(cars);
+    const models=[
+      {name:"Jeep Avenger EV",use:"짐이 많다면",type:"소형 SUV",vendor:"Europcar",price:"약 €108",basis:"Renty 피렌체 공항 7일 €253을 3일로 환산. 단기 요금은 더 높을 수 있습니다.",space:"355 L",range:"310 km",length:"4.08 m",copy:"쇼핑 짐까지 실을 두 분께 추천해요. 푸조보다 차체는 약 3cm 길고 트렁크는 46L 넓습니다.",url:tripSources[12],priceUrl:"https://renty.co.it/it/cars/jeep-avenger-ev/florence",spec:"https://ev-database.org/car/1816/Jeep-Avenger-Electric",img:"https://parkers-images.bauersecure.com/wp-images/259376/driving-moving-exterior/043-jeep-avenger-suv-review.jpg",credit:"https://www.parkers.co.uk/jeep/avenger/review/engines/",alt:"https://www.njuskalo.hr/image-w920x690/novi-auti/jeep-avenger-bev-54kwh-longitude-slika-257523061.jpg",altCredit:"https://www.njuskalo.hr/novi-auti/jeep-avenger-bev-54kwh-longitude-oglas-47932457"},
+      {name:"Peugeot e-208",use:"비용을 아끼려면",type:"소형 해치백",vendor:"Drivalia",price:"약 €67~98",basis:"2026년 12월 피렌체 공항 3일 사례. Drivalia €22.26 × 3일과 공항 인근 €98 상품 기준.",space:"309 L",range:"315 km",length:"4.06 m",copy:"작은 짐으로 이동할 때 좋아요. 큰 캐리어 두 개라면 뒷좌석을 접어야 할 수 있습니다.",url:"https://www.drivalia.it/",priceUrl:"https://smartrents.it/en/car-makes/peugeot/in/aeroporto-firenze-peretola",spec:"https://ev-database.org/car/1949/Peugeot-e-208-51-kWh",img:"https://parkers-images.bauersecure.com/gallery-image/wp-images/3969/driving-moving-exterior/852x568/61-peugeot-e-208.jpg",credit:"https://www.parkers.co.uk/peugeot/e-208/review/practicality/",alt:"https://s1.elespanol.com/2019/05/31/actualidad/actualidad_402722521_124350166_1706x960.jpg",altCredit:"https://www.elespanol.com/reportajes/20190602/electricos-comprar-peugeot-vw-id3-opel-corsa-e/402710809_0.html"}
+    ];
+    for(const m of models){
+      const card=el("article","ev-card"),fig=el("figure"),image=el("img"),caption=travelLink("사진 출처 ↗",m.credit);
+      image.alt=m.name+" 대표 차량 사진";image.referrerPolicy="no-referrer";
+      image.onerror=()=>{if(image.src!==m.alt){caption.href=m.altCredit;image.src=m.alt}else image.hidden=true};
+      image.src=m.img;fig.append(image,el("b",null,m.use),caption);
+      const content=el("div","ev-content"),price=el("div","ev-price"),specs=el("div","ev-specs");
+      price.append(el("span",null,"3일 대여 참고가"),el("strong",null,m.price));
+      for(const [label,val] of [["트렁크",m.space],["예상 주행거리",m.range],["차량 길이",m.length]]){
+        const item=el("div");item.append(el("span",null,label),el("strong",null,val));specs.append(item)
+      }
+      const links=el("div","ev-links");links.append(travelLink(m.vendor+" 예약 조회 ↗",m.url),travelLink("가격 근거 ↗",m.priceUrl),travelLink("제원 ↗",m.spec));
+      content.append(el("span","ev-brand",m.vendor+"  /  "+m.type+"  /  전기차 자동변속"),el("h3",null,m.name),price,specs,el("p",null,m.copy),el("small",null,m.basis+" 보증금 예시 €500 별도."),links);
+      card.append(fig,content);cars.append(card)
+    }
+    body.append(el("p","trip-note","피렌체 공항 공개 가격을 비교한 예시입니다. 3월 실제 견적과 배정 차종은 예약 시 확인하세요. 주행거리는 EV Database 복합 추정치로 기온과 속도에 따라 달라집니다. 충전비는 400km 기준 약 €58을 별도로 잡았습니다."));
+    const extra=el("details","ev-extra");extra.append(el("summary",null,"인수 지점 비교 및 충전 안내"));body.append(extra);
+    section("Europcar 피렌체 공항 FLR","매일 08:00~23:00, 24시간 반납 안내. 도심 교통제한구역을 피하기 좋은 지점입니다.",[["공항 지점",12],["위치",map("Europcar Firenze aeroporto Via Palagio degli Spini")],["전화 +39 055 318609","tel:+39055318609"]]);
+    section("Europcar 시내 지점","Borgo Ognissanti 153/R. 목요일 08:00~18:00, 토요일 08:00~16:30. 전기차 재고와 ZTL 반납 경로를 확인하세요.",[["시내 지점",30],["위치",map("Borgo Ognissanti 153/R Firenze Europcar")]]);
+    section("짐이 더 많다면","Model Y Long Range급은 업체 기준 짐 4개, 고속도로 참고 주행거리 346km입니다. 추가 보험과 주차, 통행료는 별도 확인하세요.",[["Model Y급",50],["공항 가격 비교",59],["Europcar 반납 충전 규정",32],["Drivalia 위치",map("Drivalia Firenze Aeroporto")]]);
     section("충전 지점  /  숙소 근처와 복귀 경로","Valdichiana Outlet Village의 Tesla 슈퍼차저는 CCS 호환 타사 차량도 가능하며 24시간, 최대 250kW입니다. The Mall과 다른 아울렛입니다. 피렌체 복귀 시 남쪽 Bagno a Ripoli의 Ewiva도 후보입니다. 앱에서 작동 상태와 요금을 확인하고 숙소 충전은 가능 여부를 먼저 문의하세요.",[["Tesla 지점",64],["충전소 지도",map("Tesla Supercharger Valdichiana Outlet Village Foiano della Chiana")],["Ewiva 지도",map("Ewiva Via di Vacciano 6L Bagno a Ripoli")],["Ewiva 안내",40]]);
     section("인수 전 확인","Europcar는 선불 충전 옵션이 없으면 반납 시 80% 미만에 추가 요금이 발생할 수 있습니다. 예약 계약서의 잔량 기준, 보증금과 보험 자기부담금, 운전자 명의 카드, 겨울 장비, 충전 케이블을 확인하세요. 실제 예약 상태는 예약 체크 메뉴에서 확인하세요.");
   }
