@@ -338,6 +338,14 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
         <p class="msg" id="import-msg" role="status"></p>
       </div>
     </section>
+    <section class="panel" id="budget-import" hidden>
+      <h2>구글시트에서 예산 가져오기</h2>
+      <p>링크로 열람할 수 있는 ‘예산 및 지출 총괄표’를 한 번 가져옵니다. 저장 후에는 사이트에서 별도로 관리합니다.</p>
+      <div class="strip"><div class="field"><label for="budget-url">구글시트 링크</label><input type="url" id="budget-url" placeholder="https://docs.google.com/spreadsheets/…" autocomplete="off"></div>
+      <button class="btn" id="budget-read" type="button">총괄표 미리보기</button>
+      <button class="btn primary" id="budget-save" type="button" hidden>결혼 계획에 저장</button></div>
+      <p id="budget-status" role="status"></p>
+    </section>
     <section class="panel" id="m-planTasks"></section>
     <section class="panel" id="m-planBudget"></section>
     <section class="panel" id="m-planPack"></section>
@@ -741,7 +749,7 @@ window.FIREBASE_CONFIG = {
     if (unsubUsers){ unsubUsers(); unsubUsers = null; }
     clearTimeout(pendTimer); pendTimer = null;
     gifts = []; loaded = false; col = null; editingId = null; armedId = null;
-    $("admin-home").hidden=true; $("users").replaceChildren(); $("member-msg").textContent=""; $("member-search").value=""; $("member-filter").value=""; stopProjects(); $("nav").hidden = true; $("view-home").hidden = true; $("admin").hidden = true; banner(""); renderAll();
+    $("budget-import").hidden=true;$("budget-url").value="";$("budget-url").oninput();$("admin-home").hidden=true; $("users").replaceChildren(); $("member-msg").textContent=""; $("member-search").value=""; $("member-filter").value=""; stopProjects(); $("nav").hidden = true; $("view-home").hidden = true; $("admin").hidden = true; banner(""); renderAll();
   }
 
   function filterMembers(){
@@ -1094,6 +1102,102 @@ window.FIREBASE_CONFIG = {
   }));
 
   // 시트 내용 가져오기: 내보낸 JSON 파일을 읽어 한 번에 저장한다. 같은 파일을 다시 넣으면 같은 항목을 덮어쓴다.
+
+  function parseBudgetCSV(raw){
+    const rows=[];let row=[],cell="",quoted=false;
+    for(let i=0;i<raw.length;i++){
+      const c=raw[i];
+      if(c==='"'){
+        if(quoted && raw[i+1]==='"'){cell+='"';i++}
+        else quoted=!quoted;
+      }else if(!quoted && c===','){row.push(cell);cell=""}
+      else if(!quoted && (c==="\n"||c==="\r")){
+        if(c==="\r"&&raw[i+1]==="\n")i++;
+        rows.push([...row,cell]);row=[];cell="";
+      }else cell+=c;
+    }
+    if(quoted)throw Error("시트 형식을 확인해 주세요.");
+    if(cell||row.length)rows.push([...row,cell]);
+    return rows;
+  }
+  function mapBudget(rows){
+    const head=rows.findIndex(r=>r[0]==="구분"&&r[3]==="예상금액"&&r[4]==="실지출액"&&r[10]==="커플통장");
+    const last=rows.findIndex((r,i)=>i>head&&r[0]?.trim()==="합계");
+    if(head<0||last<=head+1)throw Error("예산 및 지출 총괄표의 열 제목과 합계 행을 확인해 주세요.");
+    const grid=rows.slice(0,last+1).map(r=>Array.from({length:13},(_,i)=>String(r[i]??"")));
+    const docs=[], sums=[0,0,0,0,0,0], cols=[3,4,5,8,9,10];
+    const money=x=>{
+      const v=x.replace(/[₩￦원,\s]/g,"");
+      if(!v||v==="-")return null;
+      if(!Number.isSafeInteger(Number(v)))throw Error("숫자가 아닌 금액이 있습니다. 시트를 확인해 주세요.");
+      return Number(v);
+    };
+    let cat="",item="",count=0,pack=0;
+    for(let i=head+1;i<last;i++){
+      const r=grid[i],order=i+1;
+      if(r[12].trim()){
+        docs.push(["planTasks","budgetPack"+order,{kind:"pack",order,title:r[12].trim(),done:/^(true|1)$/i.test(r[11])}]);pack++;
+      }
+      if(!r[1].trim()&&!r[2].trim()&&!cols.some(c=>money(r[c])))continue;
+      cat=r[0]||cat;item=r[1]||item;
+      const [plan,actual,remain,bride,groom,couple]=cols.map((c,j)=>{const v=money(r[c]);sums[j]+=v||0;return v});
+      const date=/^\d{4}-\d\d-\d\d$/.test(r[6])?r[6]:"";
+      const memo=[r[7],!date&&r[6]?"지출일 "+r[6]:""].filter(Boolean).join("\n");
+      docs.push(["planBudget","sheetBudget"+order,{order,cat,item,detail:r[2],plan,actual,remain,bride,groom,couple,date,memo}]);count++;
+    }
+    cols.forEach((c,j)=>{if(grid[last][c]&&money(grid[last][c])!==sums[j])throw Error("합계 불일치 오류가 있어 저장하지 않았습니다.")});
+    docs.push(["planTasks","originalBudgetSheet",{kind:"sheet",title:"예산 및 지출 총괄표 (가져온 시점)",order:1,grid:JSON.stringify(grid)}]);
+    if(!count||docs.length>450)throw Error("가져올 항목 수를 확인해 주세요.");
+    return {docs,summary:"예산 "+count+"건, 준비물 "+pack+"건, 원본 표 1개 / 예상 "+krw(sums[0])+" / 실지출 "+krw(sums[1])};
+  }
+  let pendingBudget=null;
+  const budgetMsg=t=>$("budget-status").textContent=t;
+  $("budget-url").oninput=()=>{pendingBudget=null;$("budget-save").hidden=true;budgetMsg("")};
+  $("budget-read").onclick=async()=>{
+    if(!isAdmin||!projOn)return;
+    const input=$("budget-url"),value=input.value.trim(),uid=me.uid;
+    input.oninput();
+    const match=value.match(/^https:\/\/docs\.google\.com\/spreadsheets\/d\/([\w-]+)(?:[/?#]|$)/);
+    if(!match)return budgetMsg("Google 스프레드시트 주소를 입력해 주세요.");
+    $("budget-read").disabled=true;budgetMsg("총괄표를 읽고 있습니다.");
+    try{
+      const baseUrl="https://docs.google.com/spreadsheets/d/"+match[1];
+      const tab=encodeURIComponent("예산 및 지출 총괄표");
+      const gid=value.match(/[?#&]gid=(\d+)/)?.[1]||"760757171";
+      let err="시트를 읽지 못했습니다. 링크 공유 범위와 탭을 확인해 주세요.";
+      for(const path of ["/export?format=csv&gid="+gid+"&range=A1:M500","/gviz/tq?tqx=out:csv&headers=0&sheet="+tab+"&range=A1:M500"]){
+        try{
+          const res=await fetch(baseUrl+path,{credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(18000)});
+          if(!res.ok)continue;
+          const raw=await res.text();
+          if(raw.trimStart().startsWith("<"))continue;
+          if(!isAdmin||me?.uid!==uid||input.value.trim()!==value)return;
+          const result=mapBudget(parseBudgetCSV(raw));
+          pendingBudget=result;budgetMsg(result.summary);$("budget-save").hidden=false;return;
+        }catch(e){if(e.name==="Error")err=e.message}
+      }
+      budgetMsg(err);
+    }finally{$("budget-read").disabled=false}
+  };
+  $("budget-save").onclick=async()=>{
+    if(!pendingBudget||!isAdmin||!projOn)return;
+    const {docs,summary}=pendingBudget;
+    $("budget-save").disabled=true;
+    try{
+      const existing=await fdb.collection("planBudget").limit(1).get({source:"server"});
+      if(!existing.empty)return budgetMsg("이미 예산이 있어 중복 등록을 중단했습니다.");
+      await fdb.runTransaction(async tx=>{
+        const refs=docs.map(([c,id])=>fdb.collection(c).doc(id));
+        const old=await Promise.all(refs.map(ref=>tx.get(ref)));
+        if(old.some(d=>d.exists))throw Error("duplicate");
+        refs.forEach((ref,i)=>tx.set(ref,docs[i][2]));
+      });
+      pendingBudget=null;$("budget-save").hidden=true;$("budget-url").value="";
+      budgetMsg("저장 완료 — "+summary);
+    }catch(e){budgetMsg(e.message==="duplicate"?"같은 자료가 이미 있습니다.":"저장 실패. 연결과 권한을 확인해 주세요.")}
+    finally{$("budget-save").disabled=false}
+  };
+
   $("import-file").addEventListener("change", async e => {
     const f = e.target.files[0]; e.target.value = "";
     const msg = (t, k) => { const p = $("import-msg"); p.textContent = t; p.className = "msg" + (k ? " " + k : ""); };
@@ -1164,6 +1268,7 @@ window.FIREBASE_CONFIG = {
     $("admin").hidden = !isAdmin || v !== "admin";
     $("admin-home").hidden = !isAdmin || v !== "home";
     $("admin-link").hidden = !isAdmin;
+    $("budget-import").hidden=!isAdmin;
     $("view-home").hidden = v !== "home";
     $("view-ledger").hidden = v !== "ledger";
     $("view-plan").hidden = v !== "plan";
