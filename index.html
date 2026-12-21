@@ -177,6 +177,59 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
 .admin-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:20px}
 #admin .act{flex-wrap:wrap}#admin .urow{padding:18px 0}#admin p{font-size:14px;line-height:1.65}
 #admin .urow[hidden]{display:none}#member-msg{color:#764131}
+#view-plan{gap:14px;min-width:0}
+#view-plan [hidden]{display:none!important}
+#plan-files{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+#view-plan .panel{min-width:0}
+.plan-date{font-size:14px;font-weight:700;color:var(--groom)}
+.plan-date:empty,#view-plan .msg:empty{display:none}
+.planbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:5px;gap:3px}
+.planbar button{font:inherit;font-weight:600;border:none;background:none;color:var(--ink);border-radius:9px;padding:12px 2px;cursor:pointer;word-break:keep-all}
+.planbar button[aria-pressed=true]{color:white;background:#234b78}
+.planbar button:hover:not([aria-pressed=true]){background:var(--bg)}
+.budget-cards,#m-planBudget .mfoot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-variant-numeric:tabular-nums}
+.budget-cards>div{border-radius:12px;padding:18px;background:var(--bg);display:grid;gap:5px;font-size:14px;font-weight:600}
+.budget-cards strong{font-size:clamp(18px,2.5vw,29px);letter-spacing:-.04em}
+.budget-cards .stat-actual{background:#194f56;color:#fff}
+.budget-cards .stat-remain{background:var(--warn-soft);color:var(--warn)}
+#m-planBudget .mfoot{margin:12px 0 22px;border:1px solid var(--line);border-radius:10px;padding:14px 0;gap:0}
+#m-planBudget .mfoot>div{display:grid;gap:2px;padding:0 16px}
+#m-planBudget .mfoot>div+div{border-left:1px solid var(--line)}
+#m-planBudget .mfoot strong{font-size:17px;color:var(--ink)}
+.budget-tools{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid var(--line);padding:18px 0 12px}
+.budget-tools h3{margin:0;font-size:17px}
+.budget-filter{width:auto;max-width:48%}
+.plan-editor summary{cursor:pointer;list-style:none;text-align:center;border:1px dashed var(--muted);border-radius:9px;padding:10px;color:var(--groom);font-weight:600}
+.plan-editor summary:before{content:"+  "}
+.plan-editor[open] summary:before{content:"−  "}
+.plan-editor .mform{background:var(--bg);padding:14px;border-radius:10px;margin-top:10px}
+#view-plan .mgroup{margin:22px 0 0;background:var(--groom-soft);border:0;border-left:4px solid var(--groom);border-radius:6px;padding:11px 14px;font-size:15px;font-weight:700;align-items:center}
+#view-plan .mrow{padding:16px 10px;align-items:center;gap:14px}
+#view-plan .rowbtns button{padding:7px 10px;color:var(--ink)}
+#m-planBudget .num{font-weight:700;font-size:17px}
+#m-planBudget .num:before{content:"실지출";display:block;font-size:12px;color:var(--muted);font-weight:400}
+#m-planBudget .detail,#m-planBudget .memo{font-size:14px;white-space:pre-line;margin-top:4px}
+.pay-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.pay-meta span{font-size:13px;background:var(--bg);padding:3px 7px;border-radius:5px}
+.pay-meta .tag-remain{background:var(--warn-soft);color:var(--warn)}
+@media(max-width:680px){
+#view-plan .panel{padding:13px}
+.planbar button{font-size:13px;min-height:44px;padding:6px 0}
+.budget-cards{grid-template-columns:1fr 1fr;gap:8px}
+.budget-cards .stat-actual{grid-row:1;grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.budget-cards .stat-actual strong{font-size:24px}
+.budget-cards>div{padding:12px;font-size:13px}
+#m-planBudget .mfoot>div{padding:0 2px;text-align:center;font-size:12px}
+#m-planBudget .mfoot strong{font-size:clamp(11px,3.25vw,15px);letter-spacing:-.05em}
+#view-plan .mrow{padding:14px 0;gap:8px}
+#m-planBudget .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+#m-planBudget .rowbtns{grid-column:1/-1}
+#view-plan .rowbtns button{min-height:38px}
+#view-plan .mgroup{font-size:14px;padding:10px}
+#m-planBudget .num{font-size:15px}
+.budget-tools h3{font-size:15px}
+}
+@media(max-width:370px){.planbar{grid-template-columns:1fr 1fr}.budget-cards strong{font-size:16px}}
 </style>
 </head>
 <body>
@@ -329,11 +382,19 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
   </div>
 
   <div class="view" id="view-plan" hidden>
+    <div class="plan-date" id="dday-wedding"></div>
+    <div class="planbar" aria-label="결혼 계획 메뉴" role="group">
+      <button data-section="m-planBudget" aria-pressed="true">예산과 지출</button>
+      <button data-section="m-planTasks" aria-pressed="false">준비 일정</button>
+      <button data-section="m-planPack" aria-pressed="false">본식 준비물</button>
+      <button data-section="plan-files" aria-pressed="false">자료와 설정</button>
+    </div>
+    <div id="plan-files" hidden>
     <section class="panel strip">
       <div class="field"><label for="set-wedding">결혼식 날짜</label><input type="date" id="set-wedding"></div>
-      <div class="dd" id="dday-wedding"></div>
+
       <div class="imp">
-        <label class="btn" for="import-file">시트 내용 가져오기</label>
+        <label class="btn" for="import-file">JSON 파일 가져오기</label>
         <input type="file" id="import-file" accept=".json,application/json" hidden>
         <p class="msg" id="import-msg" role="status"></p>
       </div>
@@ -346,14 +407,15 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
       <button class="btn primary" id="budget-save" type="button" hidden>결혼 계획에 저장</button></div>
       <p id="budget-status" role="status"></p>
     </section>
-    <section class="panel" id="m-planTasks"></section>
-    <section class="panel" id="m-planBudget"></section>
-    <section class="panel" id="m-planPack"></section>
     <section class="panel">
       <div class="list-head"><h2>시트 자료</h2><span class="next-no" id="sheets-count"></span></div>
       <div id="sheets-list"></div>
-      <div class="empty" id="sheets-empty">아직 가져온 시트가 없습니다. 위의 "시트 내용 가져오기"로 넣으세요.</div>
+      <div class="empty" id="sheets-empty">아직 가져온 시트가 없습니다. 구글시트 링크 또는 JSON 파일을 이용하세요.</div>
     </section>
+    </div>
+    <section class="panel" id="m-planTasks" hidden></section>
+    <section class="panel" id="m-planBudget"></section>
+    <section class="panel" id="m-planPack" hidden></section>
   </div>
 
   <div class="view" id="view-honeymoon" hidden>
@@ -994,13 +1056,30 @@ window.FIREBASE_CONFIG = {
     acts.append(save, cancel); form.append(acts);
     const note = el("p", "msg"), list = el("div", "mlist"), empty = el("div", "empty", "불러오는 중입니다.");
     note.setAttribute("role", "status");
-    host.append(head, foot, form, note, list, empty);
+    const budget=m.key==="planBudget", planner=m.key.startsWith("plan");
+    const editor=el("details","plan-editor"),toggle=el("summary",null,"항목 추가");
+    const cards=el("div","budget-cards"),filter=el("select","budget-filter");
+    if(planner){
+      editor.append(toggle,form);
+      host.append(head);
+      if(budget){
+        head.querySelector("h2").textContent="예산 및 지출 총괄표";
+        filter.setAttribute("aria-label","지출 분류");
+        filter.onchange=()=>draw();
+        host.append(cards,foot);
+        const tools=el("div","budget-tools");
+        tools.append(el("h3",null,"분류별 지출 내역"),filter);
+        host.append(tools);
+      }
+      host.append(editor,note,list,empty);
+    }else host.append(head, foot, form, note, list, empty);
     foot.hidden = !m.foot;
     const ref = fdb.collection(m.col);
     const say = (t, k) => { note.textContent = t || ""; note.className = "msg" + (k ? " " + k : ""); };
     const bad = () => say("저장하지 못했습니다. 연결과 권한을 확인해 주세요.", "err");
     const isOn = r => (m.check.get ? m.check.get(r) : r[m.check.k] === true);
     function reset(){
+      if(planner){editor.open=false;toggle.textContent="항목 추가"}
       st.edit = null;
       m.fields.forEach(f => { if (f.t === "select") inputs[f.k].selectedIndex = 0; else inputs[f.k].value = ""; });
       save.textContent = "추가"; cancel.hidden = true;
@@ -1020,17 +1099,30 @@ window.FIREBASE_CONFIG = {
         d.order = Date.now(); d.createdAt = new Date().toISOString();
         ref.doc().set(d).catch(bad); say("추가했습니다.", "ok");
       }
-      reset(); inputs[m.fields[0].k].focus();
+      reset(); if(planner)toggle.focus();else inputs[m.fields[0].k].focus();
     });
     cancel.addEventListener("click", () => { reset(); say(""); });
     function draw(){
       const rows = m.arrange(st.rows.slice());
       sum.textContent = m.summary(rows);
       if (m.foot) foot.textContent = m.foot(rows);
+      if(budget){
+        sum.textContent="전체 "+rows.length+"건";
+        cards.replaceChildren();foot.replaceChildren();
+        for(const [k,label] of [["plan","예상 예산"],["actual","실지출"],["remain","미지급 잔금"],["bride","신부"],["groom","신랑"],["couple","커플통장"]]){
+          const block=el("div","stat-"+k);
+          block.append(el("span",null,label),el("strong",null,krw(sumOf(rows,k))));
+          (cards.childElementCount<3?cards:foot).append(block);
+        }
+        const before=filter.value,cats=[...new Set(rows.map(m.group))];
+        filter.replaceChildren(new Option("전체 분류",""),...cats.map(c=>new Option(c,c)));
+        if(cats.includes(before))filter.value=before;
+      }
       drawHome();
       list.textContent = "";
       let lastG = null;
       rows.forEach(r => {
+        if(budget&&filter.value&&m.group(r)!==filter.value)return;
         if (m.group){
           const g = m.group(r);
           if (g !== lastG){
@@ -1048,11 +1140,20 @@ window.FIREBASE_CONFIG = {
           row.append(c);
         }
         const body = el("div", "mbody");
-        body.append(el("div", "nm", String(m.main(r) || "")));
+        body.append(el("div","nm",String((budget?r.item:m.main(r))||"")));
+        if(budget&&r.detail)body.append(el("div","detail",r.detail));
         const subs = m.sub(r).filter(Boolean).map(String);
-        if (subs.length) body.append(el("div", "memo", subs.join(" · ")));
+        if(budget){
+          const meta=el("div","pay-meta");
+          for(const [key,label] of [["plan","예상"],["remain","잔금"],["bride","신부"],["groom","신랑"],["couple","커플통장"]]){
+            if(num(r[key]))meta.append(el("span","tag-"+key,label+" "+krw(r[key])));
+          }
+          if(isDate(r.date))meta.append(el("span",null,fmtDate(r.date)));
+          if(meta.childElementCount)body.append(meta);
+          if(r.memo)body.append(el("div","memo",r.memo));
+        }else if (subs.length) body.append(el("div", "memo", subs.join(" · ")));
         row.append(body);
-        if (m.right) row.append(el("div", "num", m.right(r)));
+        if (m.right) row.append(el("div", "num", budget && (r.actual==null||r.actual==="")?"미입력":m.right(r)));
         const b = el("div", "rowbtns");
         const mk = (label, fn, cls) => { const x = el("button", cls || null, label); x.type = "button"; x.addEventListener("click", fn); b.append(x); };
         if (st.armed === r.id){
@@ -1060,6 +1161,7 @@ window.FIREBASE_CONFIG = {
           mk("취소", () => { st.armed = null; draw(); });
         } else {
           mk("수정", () => {
+            if(planner){editor.open=true;toggle.textContent="항목 수정"}
             st.edit = r.id;
             m.fields.forEach(f => { inputs[f.k].value = r[f.k] == null ? "" : String(r[f.k]); });
             save.textContent = "수정 저장"; cancel.hidden = false; say("");
@@ -1103,6 +1205,13 @@ window.FIREBASE_CONFIG = {
 
   // 시트 내용 가져오기: 내보낸 JSON 파일을 읽어 한 번에 저장한다. 같은 파일을 다시 넣으면 같은 항목을 덮어쓴다.
 
+  const planButtons=document.querySelectorAll(".planbar button");
+  planButtons.forEach(btn=>btn.onclick=()=>{
+    planButtons.forEach(b=>{
+      b.setAttribute("aria-pressed",String(b===btn));
+      $(b.dataset.section).hidden=b!==btn;
+    });
+  });
   function parseBudgetCSV(raw){
     const rows=[];let row=[],cell="",quoted=false;
     for(let i=0;i<raw.length;i++){
