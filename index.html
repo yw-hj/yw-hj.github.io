@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>축의금 접수 장부</title>
+<title>예원해정 결혼준비</title>
 <meta name="claude:search" content="결혼식 축의대에서 축의금을 접수하고 정산하는 장부. 신랑측과 신부측을 나눠 하객 이름, 관계, 금액, 식권 수, 현금·계좌이체 여부를 입력하면 봉투 번호가 자동으로 붙고 합계가 바로 계산된다. 이름 검색, 수정, 삭제, 답례 체크, 엑셀용 CSV 내보내기, 구글 시트용 복사, 백업 파일 저장과 불러오기를 지원한다. Google 계정으로 가입 신청을 하고 관리자가 승인한 사람만 들어올 수 있으며, 승인된 기기끼리 실시간으로 공유된다. 축의금 명부, 부조금 관리, 웨딩 방명록 장부.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
@@ -312,7 +312,7 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
 </head>
 <body>
 <div class="gate panel" id="gate">
-  <h1>축의금 접수 장부</h1>
+  <h1>예원해정 결혼준비</h1>
   <p id="gate-text">확인하는 중입니다.</p>
   <button type="button" class="btn primary" id="signin" hidden>Google 계정으로 로그인</button>
   <button type="button" class="btn" id="signout-gate" hidden>다른 계정으로 로그인</button>
@@ -320,7 +320,7 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
 </div>
 <div class="wrap" id="app" hidden>
   <header>
-    <h1 id="view-title">축의금 접수 장부</h1>
+    <h1 id="view-title">예원해정 결혼준비</h1>
     <p id="view-hint">봉투에 번호를 적고, 같은 번호로 접수하세요. 입력 즉시 저장되고, 승인된 사람의 기기에 함께 보입니다.</p>
     <div class="userbar"><span id="who"></span><button type="button" class="btn" id="signout">로그아웃</button></div>
   </header>
@@ -1003,7 +1003,7 @@ window.FIREBASE_CONFIG = {
   // ---------- 프로젝트: 결혼 계획 · 신혼여행 ----------
   let isFull = false, view = "ledger", projOn = false;
   const projSubs = [];
-  const VIEWS = {admin:"관리자",home: "우리 결혼", ledger: "축의금 접수 장부", plan: "결혼 계획", honeymoon: "신혼여행"};
+  const VIEWS = {admin:"관리자",home: "예원해정 결혼준비", ledger: "축의금 접수 장부", plan: "결혼 계획", honeymoon: "신혼여행"};
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const cmp = (a, b) => (a > b ? 1 : a < b ? -1 : 0);
   const num = v => Math.max(0, Number(v) || 0);
