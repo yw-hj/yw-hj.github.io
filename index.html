@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>축의금 접수 장부</title>
+<meta name="claude:search" content="결혼식 축의대에서 축의금을 접수하고 정산하는 장부. 신랑측과 신부측을 나눠 하객 이름, 관계, 금액, 식권 수, 현금·계좌이체 여부를 입력하면 봉투 번호가 자동으로 붙고 합계가 바로 계산된다. 이름 검색, 수정, 삭제, 답례 체크, 엑셀용 CSV 내보내기, 구글 시트용 복사, 백업 파일 저장과 불러오기를 지원한다. 로그인 없이 브라우저에서 바로 쓰는 단일 파일. 축의금 명부, 부조금 관리, 웨딩 방명록 장부.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 왼쪽에 고정된 접수 양식, 오른쪽에 합계와 명부. 청(신랑)·홍(신부) 두 색이 측을 구분한다. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#1a2233; --muted:#647089; --line:#dde2ea;
+  --groom:#2356a8; --groom-soft:#e6eefb; --bride:#bf3349; --bride-soft:#fbe9ec;
+  --ok:#1d7a52; --warn:#a15c00; --warn-soft:#fff3dc;
+  --font-display:"Gowun Batang","Noto Serif KR",serif;
+  --font-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#11151d; --surface:#19202c; --ink:#e7ebf2; --muted:#97a3b8; --line:#2a3446;
+    --groom:#82abf0; --groom-soft:#1c2c4a; --bride:#f08d9b; --bride-soft:#442029;
+    --ok:#5fc698; --warn:#f0b24d; --warn-soft:#3a2c10;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#11151d; --surface:#19202c; --ink:#e7ebf2; --muted:#97a3b8; --line:#2a3446;
+  --groom:#82abf0; --groom-soft:#1c2c4a; --bride:#f08d9b; --bride-soft:#442029;
+  --ok:#5fc698; --warn:#f0b24d; --warn-soft:#3a2c10;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
+h1{font-family:var(--font-display);font-size:28px;margin:0;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:0;color:var(--muted);font-size:14px}
+h2{font-size:15px;font-weight:600;margin:0}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:var(--radius);padding:10px 14px;font-size:14px}
+.banner[hidden]{display:none}
+.cols{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.entry{position:sticky;top:16px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:860px){.entry{position:static}}
+.entry-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.next-no{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label,.field>.lab{font-size:13px;color:var(--muted);font-weight:500}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=text],input[type=number],input[type=search],select{
+  width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);
+  border-radius:8px;padding:9px 11px;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible,.seg label:focus-within{outline:2px solid var(--groom);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{display:block;white-space:nowrap;text-align:center;padding:9px 8px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-weight:500;background:var(--bg);color:var(--muted)}
+.seg input:checked+label{color:var(--ink);border-color:var(--ink);background:var(--surface)}
+.seg.side input#f-side-groom:checked+label{color:var(--groom);border-color:var(--groom);background:var(--groom-soft)}
+.seg.side input#f-side-bride:checked+label{color:var(--bride);border-color:var(--bride);background:var(--bride-soft)}
+.amount{display:flex;align-items:center;gap:8px}
+.amount input{font-size:20px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.amount span{white-space:nowrap;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.chips button:hover{border-color:var(--ink)}
+.stepper{display:flex;gap:6px}
+.stepper button{width:38px;flex:none}
+.stepper input{text-align:center}
+button{font:inherit}
+.btn{white-space:nowrap;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--surface);border-color:var(--ink);padding:12px 14px;font-weight:600}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:8px}
+.actions .primary{flex:1}
+.msg{font-size:13px;min-height:1.3em;margin:0}
+.msg.err{color:var(--bride)} .msg.ok{color:var(--ok)}
+.right{display:flex;flex-direction:column;gap:20px;min-width:0}
+.sum{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
+@media (max-width:560px){.sum{grid-template-columns:1fr 1fr}.sum .total{grid-column:1/-1}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile .k{font-size:13px;color:var(--muted)}
+.tile .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile.total .v{font-size:30px;font-family:var(--font-display)}
+.tile .s{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tile.groom{border-top:3px solid var(--groom)} .tile.bride{border-top:3px solid var(--bride)}
+.settle{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.settle b{color:var(--ink);font-weight:600}
+.list-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tabs{display:flex;gap:4px}
+.tabs button{padding:6px 12px;border-radius:999px;border:1px solid transparent;background:none;color:var(--muted);cursor:pointer;font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;flex:1;justify-content:flex-end;min-width:220px}
+.tools input[type=search]{flex:1;min-width:140px;max-width:220px}
+.btn[hidden]{display:none}
+.gs{margin:0 0 12px;padding:10px 14px;border-radius:8px;background:var(--groom-soft);color:var(--ink);font-size:14px;overflow-wrap:anywhere}
+.gs[hidden]{display:none}
+.gs.err{background:var(--warn-soft);color:var(--warn)}
+.gs a{color:var(--groom);font-weight:600}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:540px}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.num{text-align:right}
+.no{display:inline-block;padding:1px 8px;border-radius:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.no.groom{background:var(--groom-soft);color:var(--groom)} .no.bride{background:var(--bride-soft);color:var(--bride)}
+.nm{font-weight:600}
+.memo{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.sub{font-size:12px;color:var(--muted)}
+.rowbtns{display:flex;gap:4px;justify-content:flex-end;white-space:nowrap}
+.rowbtns button{font-size:13px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer}
+.rowbtns button:hover{color:var(--ink);border-color:var(--ink)}
+.rowbtns button.danger{color:var(--surface);background:var(--bride);border-color:var(--bride)}
+td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
+.empty{padding:36px 12px;text-align:center;color:var(--muted)}
+.empty[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>축의금 접수 장부</h1>
+    <p>봉투에 번호를 적고, 같은 번호로 접수하세요. 입력 즉시 이 기기의 브라우저에 저장됩니다.</p>
+  </header>
+  <div class="banner" id="banner" hidden></div>
+
+  <div class="cols">
+    <form class="panel entry" id="form" autocomplete="off">
+      <div class="entry-head">
+        <h2 id="form-title">새 접수</h2>
+        <span class="next-no" id="next-no"></span>
+      </div>
+
+      <div class="field">
+        <span class="lab">어느 측 하객인가요</span>
+        <div class="seg side">
+          <div><input type="radio" name="side" id="f-side-groom" value="groom" checked><label for="f-side-groom">신랑측</label></div>
+          <div><input type="radio" name="side" id="f-side-bride" value="bride"><label for="f-side-bride">신부측</label></div>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="f-name">이름</label>
+          <input type="text" id="f-name" maxlength="40" placeholder="홍길동">
+        </div>
+        <div class="field">
+          <label for="f-relation">관계</label>
+          <select id="f-relation">
+            <option>친구</option><option>직장</option><option>가족·친척</option>
+            <option>부모님 지인</option><option>지인</option><option>기타</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-amount">금액</label>
+        <div class="amount">
+          <input type="number" id="f-amount" inputmode="numeric" min="0" step="1" placeholder="0">
+          <span>만 원</span>
+        </div>
+        <div class="chips" id="chips">
+          <button type="button" data-v="3">3</button><button type="button" data-v="5">5</button>
+          <button type="button" data-v="7">7</button><button type="button" data-v="10">10</button>
+          <button type="button" data-v="15">15</button><button type="button" data-v="20">20</button>
+          <button type="button" data-v="30">30</button><button type="button" data-v="50">50</button>
+          <button type="button" data-v="100">100</button>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="f-tickets">식권</label>
+          <div class="stepper">
+            <button type="button" class="btn" id="t-minus" aria-label="식권 한 장 줄이기">−</button>
+            <input type="number" id="f-tickets" min="0" max="99" step="1" value="1" inputmode="numeric">
+            <button type="button" class="btn" id="t-plus" aria-label="식권 한 장 늘리기">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lab">받은 방법</span>
+          <div class="seg">
+            <div><input type="radio" name="method" id="f-method-cash" value="cash" checked><label for="f-method-cash">현금</label></div>
+            <div><input type="radio" name="method" id="f-method-transfer" value="transfer"><label for="f-method-transfer">계좌</label></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-memo">메모</label>
+        <input type="text" id="f-memo" maxlength="120" placeholder="예: 부부 동반, 화환 보냄, 대신 전달">
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn primary" id="save">접수 저장</button>
+        <button type="button" class="btn" id="cancel" hidden>취소</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+
+    <div class="right">
+      <section class="sum" aria-label="합계">
+        <div class="tile total"><span class="k">총 축의금</span><span class="v" id="s-total">0원</span><span class="s" id="s-count">0건 · 식권 0장</span></div>
+        <div class="tile groom"><span class="k">신랑측</span><span class="v" id="s-groom">0원</span><span class="s" id="s-groom-n">0건</span></div>
+        <div class="tile bride"><span class="k">신부측</span><span class="v" id="s-bride">0원</span><span class="s" id="s-bride-n">0건</span></div>
+      </section>
+
+      <section class="panel">
+        <div class="list-head">
+          <div class="tabs" id="tabs">
+            <button type="button" data-f="all" aria-pressed="true">전체</button>
+            <button type="button" data-f="groom" aria-pressed="false">신랑측</button>
+            <button type="button" data-f="bride" aria-pressed="false">신부측</button>
+          </div>
+          <div class="tools">
+            <input type="search" id="q" placeholder="이름·메모 검색" aria-label="이름·메모 검색">
+            <button type="button" class="btn" id="export">엑셀용 내보내기</button>
+            <button type="button" class="btn" id="gsheet">구글 시트용 복사</button>
+            <button type="button" class="btn" id="backup">백업 저장</button>
+            <button type="button" class="btn" id="restore">백업 불러오기</button>
+            <input type="file" id="restore-file" accept="application/json,.json" hidden>
+          </div>
+        </div>
+        <p class="gs" id="gs-msg" role="status" hidden></p>
+        <div class="settle" id="settle" aria-label="정산용 합계"></div>
+        <div class="scroll">
+          <table>
+            <thead><tr>
+              <th>번호</th><th>이름</th><th>관계</th><th class="num">금액</th><th class="num">식권</th><th>방법</th><th>답례</th><th></th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="empty">명부를 불러오는 중입니다.</div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const SIDE = {groom:"신랑측", bride:"신부측"}, SHORT = {groom:"신랑", bride:"신부"};
+  const METHOD = {cash:"현금", transfer:"계좌"};
+
+  let db = null, col = null;
+  let gifts = [];            // {id, side, no, name, relation, amount, tickets, method, memo, thanked, createdAt}
+  let loaded = false, filter = "all", editingId = null, armedId = null, saving = false;
+  const trs = new Map();
+
+  // ---------- 순수 계산 ----------
+  function won(n){
+    n = Math.round(Number(n) || 0);
+    if (n === 0) return "0원";
+    const man = Math.floor(n / 10000), rest = n % 10000;
+    if (man && !rest) return man.toLocaleString("ko-KR") + "만 원";
+    return n.toLocaleString("ko-KR") + "원";
+  }
+  function totals(list){
+    const t = {all:{sum:0,n:0}, groom:{sum:0,n:0}, bride:{sum:0,n:0}, cash:0, transfer:0, tickets:0};
+    for (const g of list){
+      const s = g.side === "bride" ? "bride" : "groom";
+      t.all.sum += g.amount; t.all.n++; t[s].sum += g.amount; t[s].n++;
+      t[g.method === "transfer" ? "transfer" : "cash"] += g.amount;
+      t.tickets += g.tickets;
+    }
+    return t;
+  }
+  function nextNo(side){
+    let m = 0;
+    for (const g of gifts) if (g.side === side && g.no > m) m = g.no;
+    return m + 1;
+  }
+  function pad(n){ return String(n).padStart(3, "0"); }
+  function hhmm(iso){
+    const d = new Date(iso);
+    return isNaN(d) ? "" : String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+  }
+  function clean(d, id){
+    return {
+      id,
+      side: d.side === "bride" ? "bride" : "groom",
+      no: Number(d.no) || 0,
+      name: String(d.name ?? ""),
+      relation: String(d.relation ?? ""),
+      amount: Math.max(0, Math.round(Number(d.amount) || 0)),
+      tickets: Math.max(0, Math.round(Number(d.tickets) || 0)),
+      method: d.method === "transfer" ? "transfer" : "cash",
+      memo: String(d.memo ?? ""),
+      thanked: d.thanked === true,
+      createdAt: String(d.createdAt ?? "")
+    };
+  }
+  function visible(){
+    const q = $("q").value.trim().toLowerCase();
+    return gifts
+      .filter(g => filter === "all" || g.side === filter)
+      .filter(g => !q || g.name.toLowerCase().includes(q) || g.memo.toLowerCase().includes(q))
+      .sort((a,b) => (b.createdAt > a.createdAt ? 1 : b.createdAt < a.createdAt ? -1 : b.no - a.no));
+  }
+
+  // ---------- 화면 ----------
+  function banner(text){ const b = $("banner"); b.textContent = text || ""; b.hidden = !text; }
+  function msg(text, kind){ const m = $("msg"); m.textContent = text || ""; m.className = "msg" + (kind ? " " + kind : ""); }
+  function side(){ return $("f-side-bride").checked ? "bride" : "groom"; }
+
+  function renderSummary(){
+    const t = totals(gifts);
+    $("s-total").textContent = won(t.all.sum);
+    $("s-count").textContent = t.all.n + "건 · 식권 " + t.tickets + "장";
+    $("s-groom").textContent = won(t.groom.sum); $("s-groom-n").textContent = t.groom.n + "건";
+    $("s-bride").textContent = won(t.bride.sum); $("s-bride-n").textContent = t.bride.n + "건";
+    const scope = filter === "all" ? gifts : gifts.filter(g => g.side === filter);
+    const s = totals(scope), el = $("settle");
+    el.textContent = "";
+    [["봉투 현금", won(s.cash)], ["계좌이체", won(s.transfer)], ["식권", s.tickets + "장"]].forEach(([k,v]) => {
+      const span = document.createElement("span"), b = document.createElement("b");
+      b.textContent = v; span.append(k + " ", b); el.append(span);
+    });
+  }
+  function renderFormHead(){
+    if (editingId){
+      const g = gifts.find(x => x.id === editingId);
+      $("form-title").textContent = "접수 수정";
+      $("next-no").textContent = g ? SHORT[g.side] + " " + pad(g.no) + "번" : "";
+      $("save").textContent = "수정 저장";
+    } else {
+      $("form-title").textContent = "새 접수";
+      $("next-no").textContent = loaded ? "봉투 번호 " + SHORT[side()] + " " + pad(nextNo(side())) : "";
+      $("save").textContent = "접수 저장";
+    }
+    $("cancel").hidden = !editingId;
+  }
+
+  function makeRow(id){
+    const tr = document.createElement("tr");
+    const c = {};
+    const td = cls => { const e = document.createElement("td"); if (cls) e.className = cls; tr.append(e); return e; };
+    c.no = document.createElement("span"); td().append(c.no);
+    const nameTd = td();
+    c.name = document.createElement("div"); c.name.className = "nm";
+    c.memo = document.createElement("div"); c.memo.className = "memo";
+    nameTd.append(c.name, c.memo);
+    c.rel = td();
+    const amtTd = td("num");
+    c.amt = document.createElement("div"); c.time = document.createElement("div"); c.time.className = "sub";
+    amtTd.append(c.amt, c.time);
+    c.tk = td("num"); c.method = td();
+    c.chk = document.createElement("input"); c.chk.type = "checkbox";
+    c.chk.addEventListener("change", () => setThanked(id, c.chk.checked, c.chk));
+    td().append(c.chk);
+    c.btns = document.createElement("div"); c.btns.className = "rowbtns"; td().append(c.btns);
+    tr._c = c; tr._armed = null;
+    return tr;
+  }
+  function fillRow(tr, g){
+    const c = tr._c;
+    c.no.className = "no " + g.side; c.no.textContent = SHORT[g.side] + " " + pad(g.no);
+    c.name.textContent = g.name; c.memo.textContent = g.memo; c.rel.textContent = g.relation;
+    c.amt.textContent = won(g.amount); c.time.textContent = hhmm(g.createdAt);
+    c.tk.textContent = g.tickets + "장"; c.method.textContent = METHOD[g.method];
+    if (document.activeElement !== c.chk) c.chk.checked = g.thanked;
+    c.chk.setAttribute("aria-label", g.name + " 답례 완료");
+    const armed = armedId === g.id;
+    if (tr._armed !== armed){
+      tr._armed = armed; c.btns.textContent = "";
+      const mk = (label, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; if (cls) b.className = cls; b.addEventListener("click", fn); c.btns.append(b); };
+      if (armed){
+        mk("삭제 확인", () => removeGift(g.id), "danger");
+        mk("취소", () => { armedId = null; renderRows(); });
+      } else {
+        mk("수정", () => startEdit(g.id));
+        mk("삭제", () => { armedId = g.id; renderRows(); });
+      }
+    }
+  }
+  function renderRows(){
+    const list = visible(), body = $("rows"), keep = new Set();
+    list.forEach(g => {
+      let tr = trs.get(g.id);
+      if (!tr){ tr = makeRow(g.id); trs.set(g.id, tr); }
+      fillRow(tr, g); keep.add(g.id);
+    });
+    for (const [id, tr] of trs) if (!keep.has(id)){ tr.remove(); if (!gifts.some(g => g.id === id)) trs.delete(id); }
+    list.forEach((g, i) => { const tr = trs.get(g.id); if (body.children[i] !== tr) body.insertBefore(tr, body.children[i] || null); });
+    const e = $("empty");
+    e.hidden = list.length > 0;
+    if (!list.length) e.textContent = !loaded ? "명부를 불러오는 중입니다."
+      : gifts.length ? "조건에 맞는 접수가 없습니다."
+      : "아직 접수가 없습니다. 왼쪽 양식에 첫 하객을 입력하세요.";
+  }
+  function renderAll(){ renderSummary(); renderRows(); renderFormHead(); }
+
+  // ---------- 저장 ----------
+  function readForm(){
+    const name = $("f-name").value.trim();
+    const raw = $("f-amount").value.trim();
+    if (!name) return {error:"이름을 입력하세요.", focus:"f-name"};
+    if (raw === "" || !(Number(raw) >= 0)) return {error:"금액을 만 원 단위 숫자로 입력하세요. 축의금이 없으면 0을 넣으세요.", focus:"f-amount"};
+    return {value:{
+      side: side(), name, relation: $("f-relation").value,
+      amount: Math.round(Number(raw) * 10000),
+      tickets: Math.max(0, Math.min(99, Math.round(Number($("f-tickets").value) || 0))),
+      method: $("f-method-transfer").checked ? "transfer" : "cash",
+      memo: $("f-memo").value.trim()
+    }};
+  }
+  function fail(e){
+    const code = e && e.code;
+    msg(code === "invalid_argument" ? "저장할 권한이 없습니다. 장부 주인에게 편집 권한을 요청하세요."
+      : code === "quota_exceeded" ? "저장 공간이 가득 찼습니다. 오래된 항목을 지운 뒤 다시 시도하세요."
+      : "저장하지 못했습니다. 위 안내를 확인하고 다시 눌러주세요.", "err");
+  }
+  async function submit(ev){
+    ev.preventDefault();
+    if (saving) return;
+    if (!col){ msg("저장소에 연결되지 않아 저장할 수 없습니다.", "err"); return; }
+    if (!loaded){ msg("명부를 다 불러온 뒤 저장할 수 있습니다. 잠시만 기다려 주세요.", "err"); return; }
+    const r = readForm();
+    if (r.error){ msg(r.error, "err"); $(r.focus).focus(); return; }
+    saving = true; $("save").disabled = true;
+    try {
+      if (editingId){
+        const old = gifts.find(g => g.id === editingId);
+        if (!old){ msg("수정하던 항목이 삭제되었습니다.", "err"); stopEdit(); return; }
+        const v = r.value;
+        const no = v.side === old.side ? old.no : nextNo(v.side);
+        await col.doc(editingId).set({...v, no, thanked: old.thanked, createdAt: old.createdAt});
+        msg(SHORT[v.side] + " " + pad(no) + "번 " + v.name + " 님 수정했습니다.", "ok");
+        stopEdit();
+      } else {
+        const v = r.value, no = nextNo(v.side);
+        await col.doc().set({...v, no, thanked:false, createdAt:new Date().toISOString()});
+        msg(SHORT[v.side] + " " + pad(no) + "번 · " + v.name + " 님 " + won(v.amount) + " 접수했습니다.", "ok");
+        clearForm();
+      }
+    } catch(e){ fail(e); }
+    finally { saving = false; $("save").disabled = false; }
+  }
+  function clearForm(){
+    $("f-name").value = ""; $("f-amount").value = ""; $("f-memo").value = ""; $("f-tickets").value = "1";
+    $("f-name").focus(); renderFormHead();
+  }
+  function startEdit(id){
+    const g = gifts.find(x => x.id === id); if (!g) return;
+    editingId = id; armedId = null;
+    $(g.side === "bride" ? "f-side-bride" : "f-side-groom").checked = true;
+    $("f-name").value = g.name; $("f-amount").value = String(g.amount / 10000);
+    $("f-tickets").value = String(g.tickets); $("f-memo").value = g.memo;
+    $(g.method === "transfer" ? "f-method-transfer" : "f-method-cash").checked = true;
+    const sel = $("f-relation");
+    if (![...sel.options].some(o => o.value === g.relation) && g.relation){ sel.add(new Option(g.relation)); }
+    if (g.relation) sel.value = g.relation;
+    msg(""); renderAll();
+    $("form").scrollIntoView({block:"nearest", behavior:"smooth"}); $("f-name").focus();
+  }
+  function stopEdit(){ editingId = null; clearForm(); renderRows(); }
+  async function removeGift(id){
+    if (!col) return;
+    try { await col.doc(id).delete(); armedId = null; if (editingId === id) stopEdit(); msg("삭제했습니다.", "ok"); }
+    catch(e){ fail(e); armedId = null; renderRows(); }
+  }
+  async function setThanked(id, on, box){
+    if (!col) return;
+    box.disabled = true;
+    try { await col.doc(id).update({thanked: on}); }
+    catch(e){ box.checked = !on; fail(e); }
+    finally { box.disabled = false; }
+  }
+
+  // ---------- 내보내기 ----------
+  function exportRows(){
+    return gifts.slice().sort((a,b) => a.side === b.side ? a.no - b.no : (a.side === "groom" ? -1 : 1)).map(g => ({
+      "번호": SHORT[g.side] + " " + pad(g.no), "측": SIDE[g.side], "이름": g.name, "관계": g.relation,
+      "금액(원)": String(g.amount), "식권": String(g.tickets), "방법": METHOD[g.method],
+      "메모": g.memo, "답례": g.thanked ? "완료" : "", "접수 시각": g.createdAt ? new Date(g.createdAt).toLocaleString("ko-KR") : ""
+    }));
+  }
+  function toCsv(rows){
+    if (!rows.length) return "";
+    const cell = s => { s = String(s); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
+    const head = Object.keys(rows[0]);
+    return "\ufeff" + [head.join(","), ...rows.map(r => head.map(h => cell(r[h])).join(","))].join("\r\n");
+  }
+  function gsMsg(text, kind){
+    const el = $("gs-msg");
+    el.textContent = text || ""; el.className = "gs" + (kind ? " " + kind : ""); el.hidden = !text;
+  }
+  function stamp(){
+    const d = new Date(), p2 = n => String(n).padStart(2, "0");
+    return d.getFullYear() + p2(d.getMonth()+1) + p2(d.getDate()) + "_" + p2(d.getHours()) + p2(d.getMinutes());
+  }
+  function saveFile(name, text, type){
+    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], {type}));
+    a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  function rowsWithTotal(){
+    const rows = exportRows(), t = totals(gifts);
+    rows.push({"번호":"합계", "측":"", "이름":t.all.n + "건", "관계":"", "금액(원)":String(t.all.sum), "식권":String(t.tickets),
+      "방법":"", "메모":"현금 " + t.cash + "원 / 계좌 " + t.transfer + "원", "답례":"", "접수 시각":""});
+    return rows;
+  }
+  function doExport(){
+    if (!gifts.length){ gsMsg("내보낼 접수가 없습니다.", "err"); return; }
+    saveFile("축의금_장부_" + stamp() + ".csv", toCsv(rowsWithTotal()), "text/csv;charset=utf-8");
+    gsMsg("CSV 파일을 내려받았습니다. 엑셀에서 바로 열립니다.");
+  }
+  async function copyForSheets(){
+    if (!gifts.length){ gsMsg("복사할 접수가 없습니다.", "err"); return; }
+    const rows = rowsWithTotal(), head = Object.keys(rows[0]);
+    const cell = v => { v = String(v).replace(/[\t\r\n]+/g, " "); return /^[=+\-@]/.test(v) ? "'" + v : v; };
+    const tsv = [head.join("\t"), ...rows.map(r => head.map(h => cell(r[h])).join("\t"))].join("\n");
+    try {
+      await navigator.clipboard.writeText(tsv);
+      gsMsg("명부 " + gifts.length + "건을 복사했습니다. 구글 시트 새 문서의 A1 칸을 누르고 붙여넣으세요(Ctrl+V).");
+    } catch(e){ gsMsg("복사하지 못했습니다. 엑셀용 내보내기로 받은 파일을 구글 드라이브에 올려도 됩니다.", "err"); }
+  }
+  function doBackup(){
+    if (!gifts.length){ gsMsg("백업할 접수가 없습니다.", "err"); return; }
+    saveFile("축의금_백업_" + stamp() + ".json", JSON.stringify({app:"축의금 접수 장부", savedAt:new Date().toISOString(), gifts}, null, 1), "application/json");
+    gsMsg("백업 파일을 내려받았습니다. 다른 기기에서는 백업 불러오기로 이어서 쓸 수 있습니다.");
+  }
+  async function doRestore(file){
+    try {
+      const data = JSON.parse(await file.text());
+      const list = Array.isArray(data) ? data : data && data.gifts;
+      if (!Array.isArray(list)) throw new Error("format");
+      let added = 0, updated = 0;
+      for (const d of list){
+        if (!d || typeof d !== "object") continue;
+        const g = clean(d, typeof d.id === "string" && d.id ? d.id : newId());
+        const i = gifts.findIndex(x => x.id === g.id);
+        if (i >= 0){ gifts[i] = g; updated++; } else { gifts.push(g); added++; }
+      }
+      if (!persist()) return;
+      renderAll();
+      gsMsg("백업에서 " + added + "건을 추가하고 " + updated + "건을 덮어썼습니다.");
+    } catch(e){ gsMsg("백업 파일을 읽지 못했습니다. 이 장부의 백업 저장으로 만든 .json 파일을 골라 주세요.", "err"); }
+  }
+  $("gsheet").addEventListener("click", copyForSheets);
+  $("backup").addEventListener("click", doBackup);
+  $("restore").addEventListener("click", () => $("restore-file").click());
+  $("restore-file").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) doRestore(f); });
+
+  addEventListener("claude:export", e => { try { e.detail.setRows("#rows", exportRows()); } catch(_){} });
+
+  // ---------- 이벤트 ----------
+  $("form").addEventListener("submit", submit);
+  $("cancel").addEventListener("click", () => { msg(""); stopEdit(); });
+  $("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("f-amount").value = b.dataset.v; $("f-amount").focus(); });
+  $("t-minus").addEventListener("click", () => { $("f-tickets").value = String(Math.max(0, (Number($("f-tickets").value) || 0) - 1)); });
+  $("t-plus").addEventListener("click", () => { $("f-tickets").value = String(Math.min(99, (Number($("f-tickets").value) || 0) + 1)); });
+  ["f-side-groom","f-side-bride"].forEach(id => $(id).addEventListener("change", renderFormHead));
+  $("q").addEventListener("input", renderRows);
+  $("tabs").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    filter = b.dataset.f;
+    [...$("tabs").children].forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    renderSummary(); renderRows();
+  });
+  $("export").addEventListener("click", doExport);
+
+  // ---------- 저장소: 이 브라우저의 localStorage ----------
+  const KEY = "wedding-gift-ledger-v1";
+  function newId(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
+  function readStore(){
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return [];
+    const list = JSON.parse(raw);
+    return Array.isArray(list) ? list.filter(d => d && typeof d.id === "string").map(d => clean(d, d.id)) : [];
+  }
+  function persist(){
+    try { localStorage.setItem(KEY, JSON.stringify(gifts)); return true; }
+    catch(e){ banner("이 브라우저에 저장하지 못했습니다. 저장 공간이 가득 찼거나 사생활 보호 모드일 수 있습니다. 엑셀용 내보내기로 지금 내용을 먼저 받아 두세요."); return false; }
+  }
+  function commit(next){
+    const prev = gifts; gifts = next;
+    if (!persist()){ gifts = prev; throw {code:"storage"}; }
+    renderAll();
+  }
+  col = { doc(id){
+    id = id || newId();
+    return {
+      async set(d){ const g = clean(d, id), i = gifts.findIndex(x => x.id === id); commit(i >= 0 ? gifts.map(x => x.id === id ? g : x) : gifts.concat(g)); },
+      async update(d){ commit(gifts.map(x => x.id === id ? clean({...x, ...d}, id) : x)); },
+      async delete(){ commit(gifts.filter(x => x.id !== id)); }
+    };
+  } };
+  try {
+    gifts = readStore(); loaded = true;
+    const probe = KEY + "-probe"; localStorage.setItem(probe, "1"); localStorage.removeItem(probe);
+  } catch(e){
+    loaded = true;
+    banner("이 브라우저에서는 저장이 되지 않습니다. 사생활 보호(시크릿) 모드를 끄고 일반 창에서 다시 열어 주세요.");
+    $("save").disabled = true;
+  }
+  addEventListener("storage", e => { if (e.key === KEY){ try { gifts = readStore(); renderAll(); } catch(_){} } });
+  renderAll();
+})();
+</script>
+
+</body>
+</html>
