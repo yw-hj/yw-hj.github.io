@@ -51,7 +51,7 @@ h2{font-size:15px;font-weight:600;margin:0}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field>label,.field>.lab{font-size:13px;color:var(--muted);font-weight:500}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-input[type=text],input[type=number],input[type=search],select{
+input[type=text],input[type=number],input[type=search],input[type=date],input[type=time],select{
   width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);
   border-radius:8px;padding:9px 11px;min-width:0}
 input:focus-visible,select:focus-visible,button:focus-visible,.seg label:focus-within{outline:2px solid var(--groom);outline-offset:2px}
@@ -97,6 +97,25 @@ button{font:inherit}
 .tools{display:flex;flex-wrap:wrap;gap:8px;flex:1;justify-content:flex-end;min-width:220px}
 .tools input[type=search]{flex:1;min-width:140px;max-width:220px}
 .btn[hidden]{display:none}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);text-decoration:none;font-weight:500}
+.nav a[aria-current=page]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.nav a:focus-visible{outline:2px solid var(--groom);outline-offset:2px}
+.nav[hidden],.nav a[hidden],.cols[hidden],.view[hidden],header p[hidden]{display:none}
+.view{display:flex;flex-direction:column;gap:20px}
+.strip{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.strip .field{flex:1;min-width:150px}
+.strip .dd{font-family:var(--font-display);font-size:26px;min-width:96px;text-align:right;font-variant-numeric:tabular-nums}
+.mform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end;margin-bottom:4px}
+.mactions{display:flex;gap:6px}
+.mactions .primary{padding:9px 14px;flex:1}
+.mlist{display:flex;flex-direction:column}
+.mrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow input[type=checkbox]{width:18px;height:18px;margin-top:3px;accent-color:var(--ok);flex:none}
+.mbody{flex:1;min-width:0;overflow-wrap:anywhere}
+.mrow.done .nm{text-decoration:line-through;color:var(--muted)}
+.mgroup{font-size:13px;font-weight:600;color:var(--groom);padding:14px 0 4px;border-bottom:1px solid var(--line)}
 .wrap[hidden],.gate[hidden],.panel[hidden]{display:none}
 .gate{max-width:440px;width:calc(100% - 32px);margin:10vh auto 0;display:flex;flex-direction:column;gap:14px;text-align:center}
 .gate p{margin:0;color:var(--muted)}
@@ -147,13 +166,18 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
 </div>
 <div class="wrap" id="app" hidden>
   <header>
-    <h1>축의금 접수 장부</h1>
-    <p>봉투에 번호를 적고, 같은 번호로 접수하세요. 입력 즉시 저장되고, 승인된 사람의 기기에 함께 보입니다.</p>
+    <h1 id="view-title">축의금 접수 장부</h1>
+    <p id="view-hint">봉투에 번호를 적고, 같은 번호로 접수하세요. 입력 즉시 저장되고, 승인된 사람의 기기에 함께 보입니다.</p>
     <div class="userbar"><span id="who"></span><button type="button" class="btn" id="signout">로그아웃</button></div>
   </header>
+  <nav class="nav" id="nav" aria-label="프로젝트" hidden>
+    <a href="#ledger" data-view="ledger">축의금 장부</a>
+    <a href="#plan" data-view="plan">결혼 계획</a>
+    <a href="#honeymoon" data-view="honeymoon">신혼여행</a>
+  </nav>
   <div class="banner" id="banner" hidden></div>
 
-  <div class="cols">
+  <div class="cols" id="view-ledger">
     <form class="panel entry" id="form" autocomplete="off">
       <div class="entry-head">
         <h2 id="form-title">새 접수</h2>
@@ -268,6 +292,27 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
         <div class="empty" id="empty">명부를 불러오는 중입니다.</div>
       </section>
     </div>
+  </div>
+
+  <div class="view" id="view-plan" hidden>
+    <section class="panel strip">
+      <div class="field"><label for="set-wedding">결혼식 날짜</label><input type="date" id="set-wedding"></div>
+      <div class="dd" id="dday-wedding"></div>
+    </section>
+    <section class="panel" id="m-planTasks"></section>
+    <section class="panel" id="m-planBudget"></section>
+  </div>
+
+  <div class="view" id="view-honeymoon" hidden>
+    <section class="panel strip">
+      <div class="field"><label for="set-trip-dest">여행지</label><input type="text" id="set-trip-dest" maxlength="60" placeholder="예: 하와이"></div>
+      <div class="field"><label for="set-trip-start">출발일</label><input type="date" id="set-trip-start"></div>
+      <div class="field"><label for="set-trip-end">귀국일</label><input type="date" id="set-trip-end"></div>
+      <div class="dd" id="dday-trip"></div>
+    </section>
+    <section class="panel" id="m-tripPlan"></section>
+    <section class="panel" id="m-tripPack"></section>
+    <section class="panel" id="m-tripCost"></section>
   </div>
 </div>
 
@@ -651,7 +696,7 @@ window.FIREBASE_CONFIG = {
     if (unsubUsers){ unsubUsers(); unsubUsers = null; }
     clearTimeout(pendTimer); pendTimer = null;
     gifts = []; loaded = false; col = null; editingId = null; armedId = null;
-    $("admin").hidden = true; banner(""); renderAll();
+    stopProjects(); $("nav").hidden = true; $("admin").hidden = true; banner(""); renderAll();
   }
 
   function watchUsers(){
@@ -672,14 +717,18 @@ window.FIREBASE_CONFIG = {
         who.append(nm, em);
         const a = document.createElement("div"); a.className = "act";
         const pill = document.createElement("span"), ok = u.approved === true;
-        pill.className = "pill " + (ok ? "ok" : "wait"); pill.textContent = ok ? "승인됨" : "승인 대기";
+        pill.className = "pill " + (ok ? "ok" : "wait"); const self = !!(me && u.id === me.uid), full = self || u.full === true;
+        pill.textContent = !ok ? "승인 대기" : full ? "전체 승인" : "장부만 승인";
         a.append(pill);
         const mk = (label, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (cls ? " " + cls : ""); b.textContent = label; b.addEventListener("click", fn); a.append(b); };
         if (!ok){
-          mk("승인", () => act(users.doc(u.id).update({approved: true})));
+          mk("장부만 승인", () => act(users.doc(u.id).update({approved: true, full: false})));
+          mk("전체 승인", () => act(users.doc(u.id).update({approved: true, full: true})));
           mk("거절", () => act(users.doc(u.id).delete()));
-        } else if (!(me && u.id === me.uid)){
-          mk("승인 취소", () => act(users.doc(u.id).update({approved: false})));
+        } else if (!self){
+          if (full) mk("장부만으로", () => act(users.doc(u.id).update({full: false})));
+          else mk("전체로", () => act(users.doc(u.id).update({full: true})));
+          mk("승인 취소", () => act(users.doc(u.id).update({approved: false, full: false})));
         }
         row.append(who, a); box.append(row);
       }
@@ -706,7 +755,9 @@ window.FIREBASE_CONFIG = {
     const label = user.displayName || user.email || "";
     unsubMe = ref.onSnapshot(snap => {
       if (me !== user) return;
-      if (isAdmin || (snap.exists && snap.data().approved === true)) enter();
+      const ud = snap.exists ? snap.data() : null;
+      isFull = isAdmin || !!(ud && ud.approved === true && ud.full === true);
+      if (isAdmin || (ud && ud.approved === true)){ enter(); applyAccess(); }
       else { leave(); showGate(label + " 님, 가입 신청이 접수되었습니다. 관리자가 승인하면 이 화면이 자동으로 장부로 바뀝니다.", {signout: true}); }
     }, () => showGate("승인 상태를 확인하지 못했습니다. 인터넷 연결을 확인하고 새로 고침해 주세요.", {signout: true}));
   }
@@ -726,6 +777,236 @@ window.FIREBASE_CONFIG = {
   const signOut = () => auth && auth.signOut();
   $("signout").addEventListener("click", signOut);
   $("signout-gate").addEventListener("click", signOut);
+
+  // ---------- 프로젝트: 결혼 계획 · 신혼여행 ----------
+  let isFull = false, view = "ledger", projOn = false;
+  const projSubs = [];
+  const VIEWS = {ledger: "축의금 접수 장부", plan: "결혼 계획", honeymoon: "신혼여행"};
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const cmp = (a, b) => (a > b ? 1 : a < b ? -1 : 0);
+  const num = v => Math.max(0, Number(v) || 0);
+  const man = n => (Math.round(num(n) * 10) / 10).toLocaleString("ko-KR") + "만 원";
+  const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
+  function todayStr(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+  function dday(date){
+    if (!isDate(date)) return "";
+    const n = Math.round((new Date(date + "T00:00:00") - new Date(todayStr() + "T00:00:00")) / 86400000);
+    return n === 0 ? "D-DAY" : n > 0 ? "D-" + n : "D+" + (-n);
+  }
+  function fmtDate(s){
+    if (!isDate(s)) return "";
+    const d = new Date(s + "T00:00:00");
+    return (d.getMonth()+1) + "월 " + d.getDate() + "일 (" + "일월화수목금토"[d.getDay()] + ")";
+  }
+  const sumOf = (rows, k, only) => rows.reduce((t, r) => t + (only && r[only] !== true ? 0 : num(r[k])), 0);
+
+  const MODS = [
+    { col: "planTasks", title: "할 일", emptyText: "아직 할 일이 없습니다. 위에서 첫 항목을 추가하세요.",
+      fields: [
+        {k: "title", l: "할 일", t: "text", req: true, ph: "예: 예식장 계약"},
+        {k: "cat", l: "분류", t: "select", o: ["예식장", "스드메", "예물·예단", "청첩장", "신혼집", "혼수", "기타"]},
+        {k: "due", l: "기한", t: "date"},
+        {k: "who", l: "담당", t: "select", o: ["함께", "신랑", "신부"]},
+        {k: "memo", l: "메모", t: "text"}],
+      check: {k: "done", l: "완료"},
+      sort: (a, b) => (a.done === true) - (b.done === true) || cmp(a.due || "9999", b.due || "9999") || cmp(a.createdAt || "", b.createdAt || ""),
+      main: r => r.title,
+      sub: r => [isDate(r.due) ? fmtDate(r.due) + " " + dday(r.due) : "", r.cat, r.who, r.memo],
+      summary: rows => {
+        const done = rows.filter(r => r.done === true).length, t = todayStr();
+        const late = rows.filter(r => r.done !== true && isDate(r.due) && r.due < t).length;
+        return done + "/" + rows.length + " 완료" + (late ? " · 기한 지남 " + late + "건" : "");
+      } },
+    { col: "planBudget", title: "예산", emptyText: "아직 예산 항목이 없습니다.",
+      fields: [
+        {k: "item", l: "항목", t: "text", req: true, ph: "예: 예식장 대관"},
+        {k: "cat", l: "분류", t: "select", o: ["예식장", "스드메", "예물·예단", "청첩장", "신혼집", "혼수", "신혼여행", "기타"]},
+        {k: "plan", l: "예상(만 원)", t: "number"},
+        {k: "actual", l: "실제(만 원)", t: "number"},
+        {k: "memo", l: "메모", t: "text"}],
+      check: {k: "paid", l: "결제 완료"},
+      sort: (a, b) => cmp(a.cat || "", b.cat || "") || cmp(a.createdAt || "", b.createdAt || ""),
+      main: r => r.item,
+      sub: r => [r.cat, "예상 " + man(r.plan), r.paid === true ? "결제 완료" : "", r.memo],
+      right: r => (num(r.actual) > 0 ? man(r.actual) : "실제 미정"),
+      summary: rows => "예상 " + man(sumOf(rows, "plan")) + " · 실제 " + man(sumOf(rows, "actual")) + " · 결제 완료 " + man(sumOf(rows, "actual", "paid")) },
+    { col: "tripPlan", title: "일정", emptyText: "아직 일정이 없습니다.",
+      fields: [
+        {k: "date", l: "날짜", t: "date", req: true},
+        {k: "time", l: "시간", t: "time"},
+        {k: "title", l: "일정", t: "text", req: true, ph: "예: 호텔 체크인"},
+        {k: "place", l: "장소", t: "text"},
+        {k: "memo", l: "메모", t: "text"}],
+      sort: (a, b) => cmp(a.date || "9999", b.date || "9999") || cmp(a.time || "99", b.time || "99") || cmp(a.createdAt || "", b.createdAt || ""),
+      group: r => fmtDate(r.date) || "날짜 미정",
+      main: r => (r.time ? r.time + " " : "") + r.title,
+      sub: r => [r.place, r.memo],
+      summary: rows => rows.length + "개 일정" },
+    { col: "tripPack", title: "준비물", emptyText: "아직 준비물이 없습니다.",
+      fields: [
+        {k: "title", l: "준비물", t: "text", req: true, ph: "예: 여권"},
+        {k: "cat", l: "분류", t: "select", o: ["서류·돈", "의류", "세면·화장품", "전자기기", "상비약", "기타"]},
+        {k: "who", l: "담당", t: "select", o: ["함께", "신랑", "신부"]}],
+      check: {k: "done", l: "챙김"},
+      sort: (a, b) => (a.done === true) - (b.done === true) || cmp(a.cat || "", b.cat || "") || cmp(a.createdAt || "", b.createdAt || ""),
+      main: r => r.title,
+      sub: r => [r.cat, r.who],
+      summary: rows => rows.filter(r => r.done === true).length + "/" + rows.length + " 챙김" },
+    { col: "tripCost", title: "경비", emptyText: "아직 경비 항목이 없습니다.",
+      fields: [
+        {k: "item", l: "항목", t: "text", req: true, ph: "예: 항공권"},
+        {k: "cat", l: "분류", t: "select", o: ["항공", "숙소", "교통", "식비", "관광", "쇼핑", "기타"]},
+        {k: "amount", l: "금액(만 원)", t: "number"},
+        {k: "memo", l: "메모", t: "text"}],
+      check: {k: "paid", l: "결제 완료"},
+      sort: (a, b) => cmp(a.cat || "", b.cat || "") || cmp(a.createdAt || "", b.createdAt || ""),
+      main: r => r.item,
+      sub: r => [r.cat, r.paid === true ? "결제 완료" : "", r.memo],
+      right: r => man(r.amount),
+      summary: rows => "합계 " + man(sumOf(rows, "amount")) + " · 결제 완료 " + man(sumOf(rows, "amount", "paid")) }
+  ];
+
+  function makeModule(m){
+    const host = $("m-" + m.col); host.textContent = "";
+    const st = {rows: [], edit: null, armed: null};
+    const head = el("div", "list-head"), sum = el("span", "next-no");
+    head.append(el("h2", null, m.title), sum);
+    const form = el("form", "mform"); form.autocomplete = "off";
+    const inputs = {};
+    m.fields.forEach(f => {
+      const wrap = el("div", "field"), id = m.col + "-" + f.k, lab = el("label", null, f.l);
+      lab.htmlFor = id;
+      let inp;
+      if (f.t === "select"){ inp = document.createElement("select"); f.o.forEach(o => inp.add(new Option(o))); }
+      else {
+        inp = document.createElement("input"); inp.type = f.t;
+        if (f.t === "number"){ inp.min = "0"; inp.step = "any"; inp.inputMode = "decimal"; inp.placeholder = "0"; }
+        if (f.t === "text") inp.maxLength = 120;
+        if (f.ph) inp.placeholder = f.ph;
+      }
+      inp.id = id; inputs[f.k] = inp; wrap.append(lab, inp); form.append(wrap);
+    });
+    const acts = el("div", "mactions"), save = el("button", "btn primary", "추가"), cancel = el("button", "btn", "취소");
+    save.type = "submit"; cancel.type = "button"; cancel.hidden = true;
+    acts.append(save, cancel); form.append(acts);
+    const note = el("p", "msg"), list = el("div", "mlist"), empty = el("div", "empty", "불러오는 중입니다.");
+    note.setAttribute("role", "status");
+    host.append(head, form, note, list, empty);
+    const ref = fdb.collection(m.col);
+    const say = (t, k) => { note.textContent = t || ""; note.className = "msg" + (k ? " " + k : ""); };
+    const bad = () => say("저장하지 못했습니다. 연결과 권한을 확인해 주세요.", "err");
+    function reset(){
+      st.edit = null;
+      m.fields.forEach(f => { if (f.t === "select") inputs[f.k].selectedIndex = 0; else inputs[f.k].value = ""; });
+      save.textContent = "추가"; cancel.hidden = true;
+    }
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const d = {};
+      for (const f of m.fields){
+        const v = inputs[f.k].value.trim();
+        if (f.req && !v){ say(f.l + " 칸을 입력하세요.", "err"); inputs[f.k].focus(); return; }
+        d[f.k] = f.t === "number" ? num(v) : v;
+      }
+      if (st.edit){ ref.doc(st.edit).update(d).catch(bad); say("수정했습니다.", "ok"); }
+      else {
+        if (m.check) d[m.check.k] = false;
+        d.createdAt = new Date().toISOString();
+        ref.doc().set(d).catch(bad); say("추가했습니다.", "ok");
+      }
+      reset(); inputs[m.fields[0].k].focus();
+    });
+    cancel.addEventListener("click", () => { reset(); say(""); });
+    function draw(){
+      const rows = st.rows.slice().sort(m.sort);
+      sum.textContent = m.summary(rows);
+      list.textContent = "";
+      let lastG = null;
+      rows.forEach(r => {
+        if (m.group){ const g = m.group(r); if (g !== lastG){ lastG = g; list.append(el("div", "mgroup", g)); } }
+        const row = el("div", "mrow" + (m.check && r[m.check.k] === true ? " done" : ""));
+        if (m.check){
+          const c = document.createElement("input"); c.type = "checkbox"; c.checked = r[m.check.k] === true;
+          c.setAttribute("aria-label", m.check.l + ": " + String(m.main(r) || ""));
+          c.addEventListener("change", () => ref.doc(r.id).update({[m.check.k]: c.checked}).catch(bad));
+          row.append(c);
+        }
+        const body = el("div", "mbody");
+        body.append(el("div", "nm", String(m.main(r) || "")));
+        const subs = m.sub(r).filter(Boolean).map(String);
+        if (subs.length) body.append(el("div", "memo", subs.join(" · ")));
+        row.append(body);
+        if (m.right) row.append(el("div", "num", m.right(r)));
+        const b = el("div", "rowbtns");
+        const mk = (label, fn, cls) => { const x = el("button", cls || null, label); x.type = "button"; x.addEventListener("click", fn); b.append(x); };
+        if (st.armed === r.id){
+          mk("삭제 확인", () => { st.armed = null; if (st.edit === r.id) reset(); ref.doc(r.id).delete().catch(bad); }, "danger");
+          mk("취소", () => { st.armed = null; draw(); });
+        } else {
+          mk("수정", () => {
+            st.edit = r.id;
+            m.fields.forEach(f => { inputs[f.k].value = r[f.k] == null ? "" : String(r[f.k]); });
+            save.textContent = "수정 저장"; cancel.hidden = false; say("");
+            form.scrollIntoView({block: "nearest", behavior: "smooth"}); inputs[m.fields[0].k].focus();
+          });
+          mk("삭제", () => { st.armed = r.id; draw(); });
+        }
+        row.append(b); list.append(row);
+      });
+      empty.hidden = rows.length > 0; empty.textContent = m.emptyText;
+    }
+    projSubs.push(ref.limit(1000).onSnapshot(snap => {
+      st.rows = snap.docs.map(d => ({...d.data(), id: d.id})); draw();
+    }, () => { list.textContent = ""; empty.hidden = false; empty.textContent = "불러오지 못했습니다. 관리자에게 전체 승인을 요청해 주세요."; }));
+  }
+
+  // 결혼식 날짜 · 여행 정보
+  const SETS = [["set-wedding", "weddingDate"], ["set-trip-dest", "tripDest"], ["set-trip-start", "tripStart"], ["set-trip-end", "tripEnd"]];
+  let settings = {};
+  function drawSettings(){
+    SETS.forEach(([id, k]) => { const i = $(id); if (document.activeElement !== i) i.value = settings[k] == null ? "" : String(settings[k]); });
+    const w = String(settings.weddingDate || "");
+    $("dday-wedding").textContent = isDate(w) ? "결혼식 " + dday(w) : "";
+    const a = String(settings.tripStart || ""), b = String(settings.tripEnd || "");
+    let nights = "";
+    if (isDate(a) && isDate(b) && b >= a){ const n = Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000); nights = " · " + n + "박 " + (n + 1) + "일"; }
+    $("dday-trip").textContent = isDate(a) ? "출발 " + dday(a) + nights : "";
+  }
+  SETS.forEach(([id, k]) => $(id).addEventListener("change", e => {
+    if (!projOn) return;
+    settings = {...settings, [k]: e.target.value.trim()};
+    fdb.doc("settings/main").set({[k]: settings[k]}, {merge: true}).catch(() => banner("설정을 저장하지 못했습니다. 연결과 권한을 확인해 주세요."));
+    drawSettings();
+  }));
+
+  function startProjects(){
+    if (projOn) return;
+    projOn = true;
+    MODS.forEach(makeModule);
+    projSubs.push(fdb.doc("settings/main").onSnapshot(snap => { settings = snap.exists ? {...snap.data()} : {}; drawSettings(); }, () => {}));
+  }
+  function stopProjects(){
+    projSubs.splice(0).forEach(u => u());
+    projOn = false; settings = {};
+    MODS.forEach(m => { $("m-" + m.col).textContent = ""; });
+  }
+  function route(){
+    let v = location.hash.slice(1);
+    if (!VIEWS[v] || (v !== "ledger" && !isFull)) v = "ledger";
+    view = v;
+    $("view-ledger").hidden = v !== "ledger";
+    $("view-plan").hidden = v !== "plan";
+    $("view-honeymoon").hidden = v !== "honeymoon";
+    $("view-title").textContent = VIEWS[v];
+    $("view-hint").hidden = v !== "ledger";
+    [...$("nav").children].forEach(a => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  }
+  function applyAccess(){
+    $("nav").hidden = !isFull;
+    if (isFull) startProjects(); else stopProjects();
+    route();
+  }
+  addEventListener("hashchange", route);
 
   renderAll();
   (function boot(){
