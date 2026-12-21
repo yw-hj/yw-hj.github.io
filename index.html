@@ -308,6 +308,20 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
 .stay-map iframe{border:0;width:100%;height:250px;margin-top:8px}
 .stay-ref,.stay-edit{cursor:pointer;font-size:14px}
 @media(max-width:680px){.stay-card{grid-template-columns:minmax(0,1fr)}.stay-card figure{min-height:180px;aspect-ratio:1.8;width:100%}.stay-info{padding:14px}.stay-info h3{font-size:19px}#travel-body .stay-act a{font-size:13px;padding:10px 7px}}
+.stay-costs{margin:12px 0;padding:12px;background:var(--bg);border-radius:10px;font-size:14px}
+.stay-costs div,.booking-control{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:3px 0}
+.stay-costs small{display:block;margin:5px 0}
+.ticket-price{font-size:18px;color:var(--ink)}.ticket-pay{color:var(--ok);font-size:14px}
+.book-row,.guide-block{border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.book-row .trip-card{border:0;padding:0}
+.booking-control{font-size:13px;border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+.booking-control select{max-width:100%;width:auto;font:inherit;color:var(--ink);min-height:42px}
+.guide-block{margin:12px 0;line-height:1.7}
+.guide-block h3{font-size:17px;margin:0}
+.guide-links{display:flex;gap:10px;flex-wrap:wrap}
+.guide-links a{padding:8px 10px;background:var(--bg);border-radius:7px}
+#nav #trip-nav button{padding:9px 10px}
+@media(max-width:800px){#nav #trip-nav button{padding:7px 1px}#nav #trip-nav button:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -1430,13 +1444,13 @@ window.FIREBASE_CONFIG = {
 
 
   const travelTabs=[["신혼여행",0],["01_상세일정",779651565],["02_로마맛집",305611347],["03_예약입장료",1991115313],["04_숙소 최종",59209713],["05_예산관리",2004003241],["06_예약체크",62691288],["00_여행요약",1205226788],["시트2",2115629524]];
-  const travelLabels=["여행 요약","날짜별 일정","숙소","맛집","입장권","예약 체크","예산과 경비","준비물","원본과 설정"];
+  const travelLabels=["여행 요약","날짜별 일정","숙소","맛집","입장권","예약 체크","예산과 경비","준비물","원본과 설정","전기차 렌트"];
   let travelBook=null,travelPage=1,chosenDay="",travelFilter="",travelReady=false;
   const travelRef=()=>fdb.collection("tripPlan").doc("italyWorkbookV1");
   const travelNav=$("trip-nav");
   travelLabels.forEach((label,i)=>{
     const b=el("button",null,label);b.type="button";
-    b.onclick=()=>{travelPage=i;travelFilter=i===2?"예약완료":"";if(location.hash==="#stays"&&i!==2)history.replaceState(null,"","#honeymoon");renderTravel()};travelNav.append(b)
+    b.onclick=()=>{travelPage=i;travelFilter=i===2?"예약완료":"";history.replaceState(null,"",["#summary","#honeymoon","#stays","#food","#tickets","#bookings","#travelcost","#packing","#sheets","#rental"][i]);renderTravel()};travelNav.append(b)
   });
 
   let stayDirectory=[];
@@ -1463,6 +1477,7 @@ window.FIREBASE_CONFIG = {
     const fig=el("figure");fig.append(image,travelLink("대표 사진 출처 ↗",safeStayUrl(credit)));
     const title=el("div","stay-label",r[3]+"  /  "+r[2]+"박");
     info.append(title,el("h3",null,name),el("div","stay-sub",key),el("p","stay-date",r[0]+"  →  "+r[1]),el("div","stay-address",address));
+    info.append(stayCosts(r));
     const tel=travelLink(phone,"tel:"+phone.replace(/\s/g,""));tel.removeAttribute("target");
     const telLine=el("div","stay-number","숙소 전화  ");telLine.append(tel);info.append(telLine);
     if(booking){
@@ -1477,10 +1492,80 @@ window.FIREBASE_CONFIG = {
     info.append(act,map,more);article.append(fig,info);return article
   }
 
+
+  const tripSources={"3":"https://www.museivaticani.va/content/museivaticani-mobile/it/organizza-visita/tariffe-e-biglietti.html","4":"https://www.basilicasanpietro.va/en/faq/is-the-visit-to-the-dome-included-in-the-entrance-ticket-to-st-peters-basilica","6":"https://colosseo.it/biglietti/colosseo-foro-romano-palatino/","7":"https://direzionemuseiroma.cultura.gov.it/modifica-importo-del-titolo-di-accesso-al-pantheon-basilica-di-santa-maria-ad-martyres-dal-1-luglio-2026/","9":"https://tickets.duomo.firenze.it/en/product/tickets/brunelleschi-pass/3006/13344","10":"https://www.uffizi.it/en/pages/tickets-fares","12":"https://www.europcar.it/it-it/places/noleggio-auto-italy/firenze/firenze-aeroporto","17":"https://fontanaditrevi.roma.it/en","30":"https://www.europcar.it/it-it/places/noleggio-auto-italy/firenze/firenze-via-borgognissanti","32":"https://www.europcar.it/it-it/faq?question=quale-deve-essere-livello-di-carica-della-batteria-alla-riconsegna-dell-auto","40":"https://www.comune.bagno-a-ripoli.fi.it/novita/comunicati/mobilita-elettrica-inaugurata-la-colonnina-di-ricarica-ultra-fast","43":"https://www.ev.europcar.it/en/fleet/jeep-avenger/","50":"https://www.ev.europcar.it/en/fleet/tesla-model-y-long-range/","56":"https://www.expedia.co.uk/Florence-Hotels-Palazzo-Graziani.h11071279.Hotel-Information","59":"https://smartrents.it/en/noleggio-auto/luogo/aeroporto-firenze-peretola/elettrica","61":"https://www.expedia.it/en/Rome-Hotels-At-Home-Townhouse.h2527201.Hotel-Information","62":"https://www.hotels.com/ho371494/lungotevere-suite-rome-italy/?equalTargetTab=tab-0","64":"https://www.tesla.com/en_CO/findus/location/supercharger/30512","68":"https://www.coopculture.it/it/prodotti/biglietto-castel-santangelo-per-individuali-fino-a-9-persone/","72":"https://pompeiisites.org/en/visiting-info/timetables-and-tickets/","75":"https://www.comune.montepulciano.si.it/wp-content/uploads/2023/10/Delibera-di-Giunta-n.-305-del-17-11-2025-Oggetto-Imposta-di-Soggiorno-Determinazione-delle-Tariffe-Anno-2026.pdf#page=5"};
+  const guideLink=(label,id)=>travelLink(label+" ↗",tripSources[id]);
+  const ticketGuide=[
+    [/바티칸/,"박물관과 시스티나","€27 / 2인 €54","온라인 카드 결제 가능","2027년 일반 €22에 공식 예약료 €5 포함. 투어에 표가 포함되면 별도 구매하지 마세요.",3],
+    [/성 베드로/,"성당 기본 입장","무료 / 2인 €0","돔 온라인 카드 가능","돔 별도 예약 예시 1인 계단 €17, 엘리베이터 €22. 2인 €34 또는 €44.",4],
+    [/산탄|산타젤|천사의 성/,"외관 무료 / 내부","€18 / 2인 €36","CoopCulture 온라인 카드 가능","외관만 보면 €0. 현장 현금 결제 여부는 미확인.",68],
+    [/콜로세움/,"24시간 기본 통합권","€18 / 2인 €36","온라인 카드 가능","포로 로마노, 팔라티노 포함. 일반권은 방문 30일 전부터 시간대별 확인. 지하 구역 제외.",6],
+    [/판테온/,"일반 입장","€7 / 2인 €14","현장 현금과 카드 모두 가능","공식 매표소 또는 Musei Italiani 이용.",7],
+    [/트레비/,"광장 무료 / 분수 근접 구역","€2 / 2인 €4","분수 입구는 카드 전용","현금은 관광안내소, 시립 박물관 등 지정 판매처에서 사용 가능.",17],
+    [/두오모|쿠폴라/,"브루넬레스키 패스","€30 / 2인 €60","온라인 카드 가능","성당 일반 입장은 무료. 돔과 종탑 포함 패스 기준. 돔 시간 지정 필요.",9],
+    [/우피치/,"사전 구매","€29 / 2인 €58","온라인 카드 가능","당일 일반권은 €25, 2인 €50. 바사리 회랑 제외.",10],
+    [/남부/,"폼페이 일반권 참고액","€20 / 2인 €40","투어사 결제 조건 미확인","2026년 폼페이 표만 계산. 투어비와 현장 현금 정산 여부는 바우처 확인.",72],
+    [/렌터카|렌트/,"3일 소형 전기차 참고가","€91~98 / 차량 1대","보증금용 운전자 명의 카드 준비","다른 날짜의 공개 사례. 실제 요금과 보증금은 전기차 렌트 메뉴에서 확인하세요.",59]
+  ];
+  let bookingChanges={};
+  const bookingKey=r=>"b"+Array.from(String(r[1]).normalize("NFC").trim()).map(c=>c.codePointAt(0).toString(36)).join("_");
+  const bookingState=r=>bookingChanges[bookingKey(r)]||r[4]||"미예약";
+  function bookingControl(r,card){
+    const box=el("div","booking-control"),sel=el("select"),key=bookingKey(r);
+    sel.setAttribute("aria-label",r[1]+" 예약 상태");
+    sel.add(new Option("시트 기준 ("+(r[4]||"미예약")+")",""));
+    for(const v of ["미예약","예약중","예약완료","예약불필요","취소"])sel.add(new Option(v,v));
+    sel.value=bookingChanges[key]||"";
+    sel.onchange=async()=>{
+      const pick=sel.value;
+      if(!projOn||!isFull)return;
+      sel.disabled=true;
+      try{
+        await travelRef().update({["bookingChanges."+key]:pick||firebase.firestore.FieldValue.delete()});
+        if(travelPage===5&&$("state-note"))$("state-note").textContent=r[1]+" 저장 완료";
+      }catch(e){
+        if($("state-note"))$("state-note").textContent="상태 저장 실패. 권한과 연결을 확인해 주세요.";
+      }finally{sel.disabled=false}
+    };
+    const wrap=el("div","book-row");box.append(el("span",null,bookingChanges[key]?"수동 지정":"시트 기준"),sel);
+    wrap.append(card,box);return wrap;
+  }
+  function stayCosts(r){
+    const i=[/타운하우스|Filiberto/i,/그라치아니|Graziani/i,/로세티|Roseti/i,/룬고테베레|Lungotevere/i].findIndex(re=>re.test(r[5]));
+    const box=el("div","stay-costs");
+    const pair=(label,value)=>{const line=el("div");line.append(el("span",null,label),el("strong",null,value));box.append(line)};
+    pair("예약처",r[8]||"미기재");pair("숙소 시트 금액",r[10]||"미기재");
+    if(i<0)return box;
+    const b=travelBook.sheets[5].slice(4).find(x=>[/숙소 로마 4박/,/숙소 피렌체/,/숙소 토스카나/,/숙소 마지막/][i].test(x[0]))||[];
+    if(b[2]&&b[2]!==r[10])pair("예산표 원화",b[2]);
+    if(b[4])pair("예산표 유로",b[4]);
+    const rate=[6,7,2.5,6][i],n=Number(r[2]);
+    pair("예상 도시세","€"+rate+" × 2명 × "+n+"박 = €"+(rate*2*n));
+    if(i===2)box.append(el("small",null,"숙소 등급 미확인. 2인 2박 €8~10 중 예산표의 상한 적용."));
+    box.append(guideLink("도시세 근거",[61,56,75,62][i]));return box;
+  }
+  function rentalPanel(body,s){
+    const plan=s[1].slice(4).filter(r=>/렌터카 픽업|렌터카 반납/.test(r[6]));
+    const when=plan.map(r=>r[0]+" "+r[2]).join("  →  ");
+    body.append(el("h2",null,"토스카나 전기차 렌트"),el("p","trip-note",when+" / 피렌체 인수 및 반납 기준"));
+    function section(h,t,links=[]){
+      const block=el("section","guide-block");block.append(el("h3",null,h),el("p",null,t));
+      const actions=el("div","guide-links");for(const [name,url] of links)actions.append(typeof url==="number"?guideLink(name,url):travelLink(name+" ↗",url));
+      block.append(actions);body.append(block);
+    }
+    const map=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+    section("추천  /  Europcar 피렌체 공항 FLR","전기차 취급 지점. 매일 08:00~23:00, 24시간 반납 안내. 공항에서 빌리고 같은 지점에 돌려주면 도심 교통제한구역 진입을 줄일 수 있습니다. 반납 후 로마행 열차까지 충전, 검차, 시내 이동 시간을 확보하세요.",[["공항 지점과 예약",12],["위치",map("Europcar Firenze aeroporto Via Palagio degli Spini")],["전화 +39 055 318609","tel:+39055318609"]]);
+    section("대안  /  Firenze Centro","Borgo Ognissanti 153/R. 목요일 08:00~18:00, 토요일 08:00~16:30. 역과 가깝지만 전기차 재고와 ZTL 반납 경로를 먼저 확인하세요. 마지막 날 The Mall에서 14시 출발이면 충전과 반납 시간이 빠듯합니다.",[["시내 지점",30],["위치",map("Borgo Ognissanti 153/R Firenze Europcar")]]);
+    section("두 사람과 큰 캐리어 2개 기준","1순위 Model Y Long Range급은 고속도로 참고 주행거리 346km, 짐 4개. 좁은 길과 주차가 우선이면 Jeep Avenger 전기차급은 260km, 짐 3개. 업체 안내 기준이며 짐 규격, 날씨, 속도에 따라 달라집니다. 차종 지정 여부와 순수 전기차 보장 문구를 확인하세요.",[["Model Y급",50],["Avenger급",43]]);
+    section("대여료 및 충전비 예시","공항 인근 2026년 12월 28~31일 공개 사례는 Fiat 500e급 €91, e-208급 €98로 보증금 €400~500, 자기부담금 €1,600입니다. 3월 실제 견적이나 추천 SUV 가격은 아닙니다. 충전비는 400km × 18kWh/100km × €0.80로 약 €58을 가정했습니다. 보험, 통행료, 주차비 별도.",[["참고 가격",59],["반납 충전 규정",32]]);
+    section("충전 지점  /  숙소 근처와 복귀 경로","Valdichiana Outlet Village의 Tesla 슈퍼차저는 CCS 호환 타사 차량도 가능하며 24시간, 최대 250kW입니다. The Mall과 다른 아울렛입니다. 피렌체 복귀 시 남쪽 Bagno a Ripoli의 Ewiva도 후보입니다. 앱에서 작동 상태와 요금을 확인하고 숙소 충전은 가능 여부를 먼저 문의하세요.",[["Tesla 지점",64],["충전소 지도",map("Tesla Supercharger Valdichiana Outlet Village Foiano della Chiana")],["Ewiva 지도",map("Ewiva Via di Vacciano 6L Bagno a Ripoli")],["Ewiva 안내",40]]);
+    section("인수 전 확인","Europcar는 선불 충전 옵션이 없으면 반납 시 80% 미만에 추가 요금이 발생할 수 있습니다. 예약 계약서의 잔량 기준, 보증금과 보험 자기부담금, 운전자 명의 카드, 겨울 장비, 충전 케이블을 확인하세요. 실제 예약 상태는 예약 체크 메뉴에서 확인하세요.");
+  }
+
   function travelLoad(){
     travelReady=false;
     projSubs.push(travelRef().onSnapshot(s=>{
-      travelReady=true;
+      travelReady=true;bookingChanges=s.data()?.bookingChanges||{};
       try{stayDirectory=JSON.parse(s.data()?.stayDirectory||"[]");if(!Array.isArray(stayDirectory))stayDirectory=[]}catch{stayDirectory=[]}
       travelBook=s.exists?JSON.parse(s.data().grid):null;
       renderTravel();
@@ -1533,12 +1618,13 @@ window.FIREBASE_CONFIG = {
     if(!travelBook){body.textContent=travelReady?"아직 가져온 여행 자료가 없습니다.":"여행 자료를 불러오는 중입니다.";return}
     const {id,sheets:s}=travelBook,records=i=>s[i].slice(4).filter(r=>r.some(Boolean)),days=[...new Set(records(1).map(r=>r[0]).filter(Boolean))];
     const active=chosenDay=days.includes(chosenDay)?chosenDay:days[0];
-    const booked=records(6).filter(r=>r[4]==="예약완료").length;
+    const booked=records(6).filter(r=>bookingState(r)==="예약완료").length;
     const badge=el("div","trip-caption","ITALIA   /   "+days[0].slice(0,4));
     const banner=el("div");banner.append(badge,el("h2",null,"로마  →  피렌체  →  토스카나  →  로마"),el("div","trip-dates",days[0].replaceAll("-",".")+" 출발   —   "+days.at(-1).replaceAll("-",".")+" 한국 도착"));
     const count=el("div","trip-count");count.append(el("span",null,"예약 체크"),el("strong",null,booked+" / "+records(6).length));
     hero.append(banner,count);
     if(p===7)return;
+    if(p===9){rentalPanel(body,s);return}
     const idx=[7,1,4,2,3,6,5,0,8][p],rows=records(idx),head=s[idx][3];
     const source=i=>travelLink("시트 열기 ↗","https://docs.google.com/spreadsheets/d/"+id+"/edit#gid="+travelTabs[i][1]);
     const top=el("div","list-head");top.append(el("h2",null,travelLabels[p]),source(idx));body.append(top);
@@ -1584,7 +1670,13 @@ window.FIREBASE_CONFIG = {
       });
       body.append(el("p","trip-note","장소를 누르면 이동 방법과 예약 메모가 열립니다. 아래에서 별도 일정을 추가할 수 있습니다."));return;
     }
-    if(p!==0&&p!==2)body.append(el("p","trip-note",s[idx][1]?.[0]||""));
+    if(p===5){
+      body.append(el("p","trip-note","처음에는 가져온 시트의 진행 상태를 사용합니다. 아래 메뉴에서 변경하면 두 사람의 사이트에 저장되며 시트를 다시 가져와도 유지됩니다. 시트 기준을 선택하면 수동 지정을 해제합니다. 예약처와 자동으로 연동되지는 않습니다."));
+      const status=el("p","trip-note");status.id="state-note";status.setAttribute("role","status");body.append(status);
+    }
+    if(p===2)body.append(el("p","trip-note","2인 10박 도시세 예상 €110~112. 첫 로마 €48, 피렌체 €42, 토스카나 €8~10, 마지막 로마 €12입니다. 숙소 탭과 예산표의 금액은 같은 예약에 대한 두 기록으로 합산하지 않습니다. 도시세 포함 여부와 최종 금액은 예약 확인서를 기준으로 확인하세요."));
+    if(p===4)body.append(el("p","trip-note","온라인 카드 가능은 현장 결제와 구분됩니다. 성인 2명 기준 예시 €226. 바티칸, 콜로세움, 판테온, 트레비 근접 구역, 두오모 패스, 우피치 사전권 합계입니다. 바티칸 표가 투어에 포함되면 €172입니다. 성 베드로 돔, 산탄젤로성 내부, 남부 투어와 렌트는 별도입니다. 2027년 방문 전 요금과 운영일을 다시 확인하세요."));
+    if(p!==0&&p!==2&&p!==5&&p!==4)body.append(el("p","trip-note",s[idx][1]?.[0]||""));
     if(p===6){
       const total=rows.at(-1),stats=el("div","trip-money");
       [2,4,5].forEach((j,k)=>{const div=el("div");div.append(el("span",null,["원화 결제","유로 합계","숙박 도시세"][k]),el("strong",null,total[j]||"—"));stats.append(div)});body.append(stats);
@@ -1596,15 +1688,16 @@ window.FIREBASE_CONFIG = {
     if(p===2||p===3||p===5){
       const key=p===2?11:p===3?0:4;
       if(p===2)visible=rows.filter(r=>r[3]||r[5]).sort((a,b)=>Number(b[11]==="예약완료")-Number(a[11]==="예약완료"));
-      const values=p===2?["예약완료","비교 후보"]:[...new Set(visible.map(r=>r[key]).filter(Boolean))];
+      const values=p===2?["예약완료","비교 후보"]:p===5?["미예약","예약중","예약완료","예약불필요","취소"]:[...new Set(visible.map(r=>r[key]).filter(Boolean))];
       choices(["",...values].map(v=>[v,v||"전체"]),travelFilter,v=>travelFilter=v);
-      if(travelFilter)visible=visible.filter(r=>travelFilter==="비교 후보"?r[11]!=="예약완료":r[key]===travelFilter);
+      if(travelFilter)visible=visible.filter(r=>travelFilter==="비교 후보"?r[11]!=="예약완료":(p===5?bookingState(r):r[key])===travelFilter);
     }
     const grid=el("div","trip-grid"),stays=el("div","stays");
     if(p===2){
       body.append(stays);
       if(travelFilter!=="예약완료"&&stayDirectory.length)body.append(el("h3","trip-day","비교 후보"));
     }
+    if(!visible.length)body.append(el("p","trip-note","해당 상태의 항목이 없습니다."));
     body.append(grid);
     visible.forEach(r=>{
       if(p===2&&r[11]==="예약완료"){
@@ -1617,12 +1710,20 @@ window.FIREBASE_CONFIG = {
           stays.append(stayCard(r,entry,reservation?.[5],more));return;
         }
       }
-      const k=p===2?5:p===6?0:1,tag=p===2?r[11]:p===3?r[0]:p===4?r[4]:p===5?r[4]:r[7];
+      const k=p===2?5:p===6?0:1,tag=p===2?r[11]:p===3?r[0]:p===4?r[4]:p===5?bookingState(r):r[7];
       const card=el("details","trip-card"),title=el("summary");
       if(tag)title.append(el("small",/예약완료|^확정$/.test(tag)?"confirmed":"",tag));
       title.append(el("strong",null,r[k]||r[9]||"추가 정보"));
       const info=p===2?[r[3],r[0],r[10]]:p===3?[r[3],r[4]]:p===4?[r[0],r[3]]:p===5?[r[0],r[2]]:[r[2],r[4],r[5]];
-      title.append(el("span",null,info.filter(Boolean).join("  /  ")));card.append(title);details(card,r,[k]);grid.append(card)
+      const guide=p===4&&ticketGuide.find(g=>g[0].test(r[1]));
+      if(guide){
+        title.append(el("span",null,r[0]+"  /  "+guide[1]),el("b","ticket-price",guide[2]),el("b","ticket-pay",guide[3]),el("span",null,guide[4]));
+        card.append(title,guideLink("요금과 이용 안내",guide[5]));details(card,r,[k,2,3,5]);
+        if(/^https:\/\//.test(r[5]||"")&&!/산탄/.test(r[1]))card.append(travelLink("공식 사이트 ↗",r[5]));
+      }else{
+        title.append(el("span",null,info.filter(Boolean).join("  /  ")));card.append(title);details(card,r,p===5?[k,4]:[k]);
+      }
+      grid.append(p===5?bookingControl(r,card):card)
     });
   }
 
@@ -1659,7 +1760,7 @@ window.FIREBASE_CONFIG = {
   function stopProjects(){
     projSubs.splice(0).forEach(u => u());
     stayDirectory=[];$("stay-input").value="";$("stay-result").textContent="";
-    travelBook=null;travelReady=false;chosenDay="";travelFilter="";travelPage=1;
+    bookingChanges={};travelBook=null;travelReady=false;chosenDay="";travelFilter="";travelPage=1;
     $("travel-body").replaceChildren();$("travel-hero").replaceChildren();$("travel-url").value="";$("travel-msg").textContent="";
     projOn = false; settings = {}; homeStat.plan = "";
     MODS.forEach(m => { $("m-" + m.key).textContent = ""; });
@@ -1667,7 +1768,8 @@ window.FIREBASE_CONFIG = {
   }
   function route(){
     let v = location.hash.slice(1) || "home";
-    if(v==="stays"){v="honeymoon";travelPage=2;travelFilter="예약완료"}
+    const tIndex=["summary","honeymoon","stays","food","tickets","bookings","travelcost","packing","sheets","rental"].indexOf(v);
+    if(tIndex>=0){v="honeymoon";travelPage=tIndex;travelFilter=tIndex===2?"예약완료":""}
     if (!Object.hasOwn(VIEWS,v) || (v === "admin" && !isAdmin)) v = "home";
     if (!isFull) v = "ledger";
     view = v;
