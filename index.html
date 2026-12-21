@@ -173,6 +173,10 @@ th.num{text-align:right}
 td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
 .empty{padding:36px 12px;text-align:center;color:var(--muted)}
 .empty[hidden]{display:none}
+#admin-home:not([hidden]){display:block;text-align:right;margin:16px 0;color:inherit;font-weight:700}
+.admin-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:20px}
+#admin .act{flex-wrap:wrap}#admin .urow{padding:18px 0}#admin p{font-size:14px;line-height:1.65}
+#admin .urow[hidden]{display:none}#member-msg{color:#764131}
 </style>
 </head>
 <body>
@@ -194,8 +198,16 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
     <a href="#ledger" data-view="ledger">축의금 장부</a>
     <a href="#plan" data-view="plan">결혼 계획</a>
     <a href="#honeymoon" data-view="honeymoon">신혼여행</a>
+    <a id="admin-link" href="#admin" data-view="admin" hidden>관리자</a>
   </nav>
+  <section class="panel" id="admin" hidden>
+    <div class="list-head"><h2>가입 승인 및 접근 권한</h2><span id="admin-count" class="next-no"></span></div>
+    <p>장부만 승인하면 축의금 접수와 정산을 이용할 수 있습니다. 전체 승인하면 결혼 계획과 신혼여행 내역도 열람하고 수정할 수 있습니다.</p>
+    <div class="admin-tools"><input type="search" id="member-search" aria-label="이름 또는 이메일 검색" placeholder="이름 또는 이메일 검색"><select id="member-filter" aria-label="권한 필터"><option value="">모든 회원</option><option>승인 대기</option><option>장부만 승인</option><option>전체 승인</option><option>관리자</option></select></div>
+    <p role="status" id="member-msg"></p><div class="ulist" id="users"></div>
+  </section>
   <div class="banner" id="banner" hidden></div>
+  <a href="#admin" id="admin-home" hidden>회원 및 권한 관리 →</a>
   <div class="home" id="view-home" hidden>
     <a class="card c-ledger" href="#ledger"><span class="ct">축의금 장부</span><span class="cd">예식 당일 접수와 정산</span></a>
     <a class="card c-plan" href="#plan"><span class="ct">결혼 계획</span><span class="cd">준비 체크리스트 · 예산과 지출</span><span class="cs" id="home-plan"></span></a>
@@ -283,10 +295,7 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
         <div class="tile bride"><span class="k">신부측</span><span class="v" id="s-bride">0원</span><span class="s" id="s-bride-n">0건</span></div>
       </section>
 
-      <section class="panel" id="admin" hidden>
-        <div class="list-head"><h2>가입 승인</h2><span class="next-no" id="admin-count"></span></div>
-        <div class="ulist" id="users"></div>
-      </section>
+      
 
       <section class="panel">
         <div class="list-head">
@@ -732,13 +741,17 @@ window.FIREBASE_CONFIG = {
     if (unsubUsers){ unsubUsers(); unsubUsers = null; }
     clearTimeout(pendTimer); pendTimer = null;
     gifts = []; loaded = false; col = null; editingId = null; armedId = null;
-    stopProjects(); $("nav").hidden = true; $("view-home").hidden = true; $("admin").hidden = true; banner(""); renderAll();
+    $("admin-home").hidden=true; $("users").replaceChildren(); $("member-msg").textContent=""; $("member-search").value=""; $("member-filter").value=""; stopProjects(); $("nav").hidden = true; $("view-home").hidden = true; $("admin").hidden = true; banner(""); renderAll();
   }
 
+  function filterMembers(){
+    const q=$("member-search").value.trim().toLowerCase(), state=$("member-filter").value;
+    for(const row of $("users").querySelectorAll(".urow"))row.hidden=!!((state && row.querySelector(".pill").textContent!==state)||!row.firstChild.textContent.toLowerCase().includes(q));
+  }
+  $("member-search").oninput=filterMembers;
+  $("member-filter").onchange=filterMembers;
   function watchUsers(){
-    $("admin").hidden = false;
     const users = fdb.collection("users");
-    const act = p => p.catch(() => gsMsg("변경하지 못했습니다. 연결을 확인하고 다시 눌러주세요.", "err"));
     unsubUsers = users.onSnapshot(snap => {
       const box = $("users"); box.textContent = "";
       const list = snap.docs.map(d => ({...d.data(), id: d.id}))
@@ -754,10 +767,17 @@ window.FIREBASE_CONFIG = {
         const a = document.createElement("div"); a.className = "act";
         const pill = document.createElement("span"), ok = u.approved === true;
         pill.className = "pill " + (ok ? "ok" : "wait"); const self = !!(me && u.id === me.uid), full = self || u.full === true;
-        pill.textContent = !ok ? "승인 대기" : full ? "전체 승인" : "장부만 승인";
+        pill.textContent = self ? "관리자" : !ok ? "승인 대기" : full ? "전체 승인" : "장부만 승인";
         a.append(pill);
-        const mk = (label, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (cls ? " " + cls : ""); b.textContent = label; b.addEventListener("click", fn); a.append(b); };
-        if (!ok){
+        const mk = (label, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (cls ? " " + cls : ""); b.textContent = label; b.addEventListener("click", async ()=>{
+          if(!isAdmin || self || !confirm((u.email||u.name||u.id)+" 계정에 ‘"+label+"’ 작업을 적용할까요?"+(label==="거절"?" 가입 신청이 삭제됩니다.":"")))return;
+          b.disabled=true;
+          try{await fn();$("member-msg").textContent="변경 사항이 저장되었습니다."}
+          catch(e){$("member-msg").textContent="저장하지 못했습니다. 권한과 연결을 확인해 주세요."}
+          finally{b.disabled=false}
+        }); a.append(b); };
+        const act=p=>p;
+        if (!self && !ok){
           mk("장부만 승인", () => act(users.doc(u.id).update({approved: true, full: false})));
           mk("전체 승인", () => act(users.doc(u.id).update({approved: true, full: true})));
           mk("거절", () => act(users.doc(u.id).delete()));
@@ -768,7 +788,8 @@ window.FIREBASE_CONFIG = {
         }
         row.append(who, a); box.append(row);
       }
-    }, () => { $("admin").hidden = true; });
+      filterMembers();
+    }, () => { $("users").textContent="회원 목록을 불러오지 못했습니다."; });
   }
 
   async function onUser(user){
@@ -817,7 +838,7 @@ window.FIREBASE_CONFIG = {
   // ---------- 프로젝트: 결혼 계획 · 신혼여행 ----------
   let isFull = false, view = "ledger", projOn = false;
   const projSubs = [];
-  const VIEWS = {home: "우리 결혼", ledger: "축의금 접수 장부", plan: "결혼 계획", honeymoon: "신혼여행"};
+  const VIEWS = {admin:"관리자",home: "우리 결혼", ledger: "축의금 접수 장부", plan: "결혼 계획", honeymoon: "신혼여행"};
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const cmp = (a, b) => (a > b ? 1 : a < b ? -1 : 0);
   const num = v => Math.max(0, Number(v) || 0);
@@ -1137,9 +1158,12 @@ window.FIREBASE_CONFIG = {
   }
   function route(){
     let v = location.hash.slice(1) || "home";
-    if (!VIEWS[v]) v = "home";
+    if (!Object.hasOwn(VIEWS,v) || (v === "admin" && !isAdmin)) v = "home";
     if (!isFull) v = "ledger";
     view = v;
+    $("admin").hidden = !isAdmin || v !== "admin";
+    $("admin-home").hidden = !isAdmin || v !== "home";
+    $("admin-link").hidden = !isAdmin;
     $("view-home").hidden = v !== "home";
     $("view-ledger").hidden = v !== "ledger";
     $("view-plan").hidden = v !== "plan";
@@ -1155,7 +1179,7 @@ window.FIREBASE_CONFIG = {
     route();
   }
   // 사이트에 들어오면 항상 첫 화면(큰 탭 3개)부터 보여 준다.
-  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  if (location.hash && location.hash !== "#admin" && location.hash !== "#plan") history.replaceState(null, "", location.pathname + location.search);
   addEventListener("hashchange", route);
 
   renderAll();
