@@ -614,6 +614,20 @@ button.cb-annual-grid:hover,button.cb-annual-grid:focus-visible{background:var(-
  #house-refresh{display:none}
 }
 @media(max-width:380px){#house-sub{display:none}.house-actions{gap:4px}.house-actions button{padding:0 6px}}
+#m-planBudget .budget-tools{flex-wrap:wrap}
+#m-planBudget .budget-tools h3{margin-right:auto}
+.free-choice{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:14px;color:var(--ink);font-weight:600}
+.free-choice input{margin:0;width:20px;height:20px;accent-color:var(--ok);flex:none}
+#m-planBudget .free-edit{grid-column:1/-1;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:4px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.free-edit small{font-size:13px;word-break:keep-all}
+#m-planBudget .num.is-free{font-size:15px;color:var(--ok);background:var(--bg);border-radius:8px;padding:6px 10px}
+#m-planBudget .num.is-free:before{display:none}
+#m-planBudget .rowbtns .free-choice{margin-right:8px}
+@media(max-width:600px){
+ #m-planBudget .budget-tools h3{width:100%}
+ #m-planBudget .rowbtns .free-choice{margin-right:auto}
+ #m-planBudget .free-edit{padding-bottom:10px}
+}
 </style>
 </head>
 <body>
@@ -1568,7 +1582,7 @@ window.FIREBASE_CONFIG = {
         return rows.sort((a, b) => cmp(rank[a.cat || "기타"], rank[b.cat || "기타"]) || cmp(a.cat || "기타", b.cat || "기타") || byOrder(a, b));
       },
       group: r => r.cat || "기타",
-      groupSum: rows => "실지출 " + krw(sumOf(rows, "actual")),
+      groupSum: rows => "실지출 " + krw(sumOf(paidBudget(rows), "actual")),
       main: r => r.item + (r.detail ? " · " + r.detail : ""),
       sub: r => [isDate(r.date) ? fmtDate(r.date) : "", num(r.plan) > 0 ? "예상 " + krw(r.plan) : "", num(r.remain) > 0 ? "잔금 " + krw(r.remain) : "",
         num(r.bride) > 0 ? "신부 " + krw(r.bride) : "", num(r.groom) > 0 ? "신랑 " + krw(r.groom) : "", num(r.couple) > 0 ? "커플통장 " + krw(r.couple) : "", r.memo],
@@ -1814,6 +1828,7 @@ window.FIREBASE_CONFIG = {
     };
   }
 
+  const paidBudget=rows=>rows.filter(r=>r.free!==true);
   function makeModule(m){
     const host = $("m-" + m.key); host.textContent = "";
     const st = {rows: [], edit: null, armed: null};
@@ -1843,6 +1858,19 @@ window.FIREBASE_CONFIG = {
     const budget=m.key==="planBudget", planner=m.key.startsWith("plan");
     const editor=el("details","plan-editor"),toggle=el("summary",null,"항목 추가");
     const cards=el("div","budget-cards"),filter=el("select","budget-filter");
+    const freeOnly=el("input"),freeEdit=el("input");
+    function freeChoice(input,title){
+      input.type="checkbox";
+      const label=el("label","free-choice");
+      label.append(input,title);return label;
+    }
+    function showCostFields(){
+      if(!budget)return;
+      for(const f of m.fields)if(f.t==="number"){
+        inputs[f.k].disabled=freeEdit.checked;
+        inputs[f.k].parentElement.hidden=freeEdit.checked;
+      }
+    }
     if(planner){
       editor.append(toggle,form);
       host.append(head);
@@ -1852,7 +1880,12 @@ window.FIREBASE_CONFIG = {
         filter.onchange=()=>draw();
         host.append(cards,foot);
         const tools=el("div","budget-tools");
-        tools.append(el("h3",null,"분류별 지출 내역"),filter);
+        const freeWrap=el("div","free-edit");
+        freeWrap.append(freeChoice(freeEdit,"무료 항목"),el("small",null,"무료로 표시하면 예산과 지출 합계에서 제외됩니다. 해제하면 기존 금액이 다시 반영됩니다."));
+        inputs.plan.parentElement.before(freeWrap);
+        freeEdit.onchange=showCostFields;
+        freeOnly.onchange=draw;
+        tools.append(el("h3",null,"분류별 지출 내역"),freeChoice(freeOnly,"무료만 보기"),filter);
         host.append(tools);
       }
       host.append(editor,note,list,empty);
@@ -1870,6 +1903,7 @@ window.FIREBASE_CONFIG = {
     function reset(){
       if(planner){editor.open=false;toggle.textContent="항목 추가"}
       st.edit = null;
+      if(budget){freeEdit.checked=false;showCostFields()}
       m.fields.forEach(f => { if (f.t === "select") inputs[f.k].selectedIndex = 0; else inputs[f.k].value = ""; });
       save.textContent = "추가"; cancel.hidden = true;
     }
@@ -1880,6 +1914,15 @@ window.FIREBASE_CONFIG = {
         const v = inputs[f.k].value.trim();
         if (f.req && !v){ say(f.l + " 칸을 입력하세요.", "err"); inputs[f.k].focus(); return; }
         d[f.k] = f.t === "number" ? num(v) : v;
+      }
+      if(budget){
+        d.free=freeEdit.checked;
+        for(const f of m.fields)if(f.t==="number"){
+          if(st.edit&&d.free)delete d[f.k];
+          else if(inputs[f.k].value==="")d[f.k]=null;
+        }
+        if(!d.free)freeOnly.checked=false;
+        if(filter.value&&filter.value!==d.cat)filter.value="";
       }
       if(timeline)st.showDue=d.due;
       if (st.edit){ ref.doc(st.edit).update(d).catch(bad); say("수정했습니다.", "ok"); }
@@ -1894,14 +1937,15 @@ window.FIREBASE_CONFIG = {
     cancel.addEventListener("click", () => { reset(); say(""); });
     function draw(){
       const rows = m.arrange(st.rows.slice());
-      if(!timeline)sum.textContent = m.summary(rows);
-      if (m.foot) foot.textContent = m.foot(rows);
+      const chargeable=budget?paidBudget(rows):rows;
+      if(!timeline&&!budget)sum.textContent = m.summary(rows);
+      if (m.foot&&!budget) foot.textContent = m.foot(rows);
       if(budget){
-        sum.textContent="전체 "+rows.length+"건";
+        sum.textContent="전체 "+rows.length+"건 / 무료 "+(rows.length-chargeable.length)+"건";
         cards.replaceChildren();foot.replaceChildren();
         for(const [k,label] of [["plan","예상 예산"],["actual","실지출"],["remain","미지급 잔금"],["bride","신부"],["groom","신랑"],["couple","커플통장"]]){
           const block=el("div","stat-"+k);
-          block.append(el("span",null,label),el("strong",null,krw(sumOf(rows,k))));
+          block.append(el("span",null,label),el("strong",null,krw(sumOf(chargeable,k))));
           (cards.childElementCount<3?cards:foot).append(block);
         }
         const before=filter.value,cats=[...new Set(rows.map(m.group))];
@@ -1911,14 +1955,14 @@ window.FIREBASE_CONFIG = {
       drawHome();
       list.textContent = "";
       let lastG = null;
-      rows.forEach(r => {
-        if(budget&&filter.value&&m.group(r)!==filter.value)return;
+      const visibleRows=budget?rows.filter(r=>(!filter.value||m.group(r)===filter.value)&&(!freeOnly.checked||r.free===true)):rows;
+      visibleRows.forEach(r => {
         if (m.group){
           const g = m.group(r);
           if (g !== lastG){
             lastG = g;
             const gh = el("div", "mgroup"); gh.append(el("span", null, g));
-            if (m.groupSum) gh.append(el("span", null, m.groupSum(rows.filter(x => m.group(x) === g))));
+            if (m.groupSum) gh.append(el("span", null, m.groupSum(visibleRows.filter(x => m.group(x) === g))));
             list.append(gh);
           }
         }
@@ -1936,21 +1980,42 @@ window.FIREBASE_CONFIG = {
         if(budget){
           const meta=el("div","pay-meta");
           for(const [key,label] of [["plan","예상"],["remain","잔금"],["bride","신부"],["groom","신랑"],["couple","커플통장"]]){
-            if(num(r[key]))meta.append(el("span","tag-"+key,label+" "+krw(r[key])));
+            if(r.free!==true&&num(r[key]))meta.append(el("span","tag-"+key,label+" "+krw(r[key])));
           }
           if(isDate(r.date))meta.append(el("span",null,fmtDate(r.date)));
           if(meta.childElementCount)body.append(meta);
           if(r.memo)body.append(el("div","memo",r.memo));
         }else if (subs.length) body.append(el("div", "memo", subs.join(" · ")));
         row.append(body);
-        if (m.right) row.append(el("div", "num", budget && (r.actual==null||r.actual==="")?"미입력":m.right(r)));
+        if(budget&&r.free===true)row.append(el("div","num is-free","무료 0원"));
+        else if (m.right) row.append(el("div", "num", budget && (r.actual==null||r.actual==="")?"미입력":m.right(r)));
         const b = el("div", "rowbtns");
         const mk = (label, fn, cls) => { const x = el("button", cls || null, label); x.type = "button"; x.addEventListener("click", fn); b.append(x); };
         if (st.armed === r.id){
           mk("삭제 확인", () => { st.armed = null; if (st.edit === r.id) reset(); ref.doc(r.id).delete().catch(bad); }, "danger");
           mk("취소", () => { st.armed = null; draw(); });
         } else {
+          if(budget){
+            const box=el("input");
+            b.append(freeChoice(box,"무료"));
+            box.setAttribute("aria-label",String(r.item||"항목")+" 무료 적용");
+            box.title="무료 처리 시 합계에서 제외됩니다. 기존 금액은 유지됩니다.";
+            box.checked=r.free===true;
+            box.onchange=()=>{
+              const checked=box.checked;
+              if(st.edit===r.id){freeEdit.checked=checked;showCostFields()}
+              say("");
+              ref.doc(r.id).update({free:checked}).catch(()=>{
+                if(st.edit===r.id){freeEdit.checked=r.free===true;showCostFields()}
+                bad();
+              });
+            };
+          }
           mk("수정", () => {
+            if(budget){
+              freeEdit.checked=r.free===true;showCostFields();
+              if(r.cat&&!Array.from(inputs.cat.options).some(o=>o.value===r.cat))inputs.cat.add(new Option(r.cat,r.cat));
+            }
             if(planner){editor.open=true;toggle.textContent="항목 수정"}
             st.edit = r.id;
             m.fields.forEach(f => { inputs[f.k].value = r[f.k] == null ? "" : String(r[f.k]); });
@@ -1961,7 +2026,8 @@ window.FIREBASE_CONFIG = {
         }
         row.append(b); list.append(row);
       });
-      empty.hidden = !!timeline || rows.length > 0; empty.textContent = m.emptyText;
+      empty.hidden = !!timeline || visibleRows.length > 0;
+      empty.textContent = budget&&freeOnly.checked?"무료로 표시한 항목이 없습니다.":m.emptyText;
       if(timeline){
         timeline.render(rows,st.checked);
         if(st.showDue!=null){timeline.showDate(st.showDue);delete st.showDue}
