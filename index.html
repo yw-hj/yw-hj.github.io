@@ -600,6 +600,20 @@ button.cb-annual-grid:hover,button.cb-annual-grid:focus-visible{background:var(-
  .wc-count{min-width:36px;font-size:13px}
  .wc-tools label{font-size:14px;gap:7px}
 }
+#house-preset[hidden],#view-house.expanded #house-preset{display:none}
+#house-dialog{box-sizing:border-box;width:min(440px,94vw);padding:22px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+#house-dialog::backdrop{background:rgba(12,25,41,.52)}
+#house-dialog p{font-size:14px;line-height:1.6;word-break:keep-all}
+#house-dialog input{width:100%;min-width:0;font-size:16px;margin:6px 0 0;border-radius:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:12px}
+#house-dialog .house-actions{justify-content:flex-end}
+#house-apply{background:#1b5749;color:#fff}
+#house-warning{color:var(--bride)}
+@media(max-width:560px){
+ #view-house:not(.expanded) .house-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+ #house-sub{max-width:100%;white-space:nowrap}
+ #house-refresh{display:none}
+}
+@media(max-width:380px){#house-sub{display:none}.house-actions{gap:4px}.house-actions button{padding:0 6px}}
 </style>
 </head>
 <body>
@@ -725,10 +739,24 @@ button.cb-annual-grid:hover,button.cb-annual-grid:focus-visible{background:var(-
       <a href="#">← 처음으로</a>
       <div class="house-title"><strong>신혼집</strong><span id="house-sub"></span></div>
       <div class="house-actions">
+        <button type="button" id="house-preset" hidden>기본 설정</button>
         <button type="button" id="house-refresh" title="처음 3D 화면을 다시 불러옵니다">다시 열기</button>
         <button type="button" id="house-wide" aria-pressed="false">화면 확대</button>
       </div>
     </div>
+    <dialog id="house-dialog" aria-labelledby="house-dialog-title">
+      <form id="house-options">
+        <h2 id="house-dialog-title">신혼집 기본 옵션</h2>
+        <p>3D 화면에서 원하는 옵션을 고른 뒤 ‘공유 링크’에서 복사한 조합 링크를 붙여 넣으세요. 신혼집을 열 때 모두에게 이 조합이 먼저 보입니다.</p>
+        <label for="house-combo">아파트옵션 조합 링크</label>
+        <input id="house-combo" type="url" autocomplete="off" maxlength="512" required placeholder="https://aptoption.com/…">
+        <p id="house-warning" role="alert"></p>
+        <div class="house-actions">
+          <button type="button" id="house-cancel">취소</button>
+          <button type="submit" id="house-apply">기본 옵션 저장</button>
+        </div>
+      </form>
+    </dialog>
     <div id="house-stage"><p role="status">신혼집 정보를 불러오고 있습니다.</p></div>
   </section>
   <div class="cols" id="view-ledger">
@@ -1967,6 +1995,37 @@ window.FIREBASE_CONFIG = {
   }
   $("house-wide").onclick=()=>expandHouse(!houseView.classList.contains("expanded"));
   $("house-refresh").onclick=()=>{houseStage.replaceChildren();drawHouse()};
+  const houseDialog=$("house-dialog"),combo=$("house-combo"),presetBtn=$("house-preset");
+  function validCombo(h,url){
+    if(!h||!houseValid(h.url)||typeof url!=="string"||url.length>512)return false;
+    const base=h.url.replace(/\/$/,"");
+    return url.startsWith(base)&&/^\/?\?catalog=[a-z0-9-]{1,120}#v1=[0-9]{1,150}$/.test(url.slice(base.length));
+  }
+  presetBtn.onclick=()=>{
+    if(!isAdmin||!can("house"))return;
+    const h=settings.houseLink;
+    combo.value=validCombo(h,h.preset)?h.preset:"";
+    $("house-warning").textContent="";
+    houseDialog.showModal();combo.select();
+  };
+  $("house-cancel").onclick=()=>houseDialog.close();
+  houseDialog.onclose=()=>{combo.value="";$("house-warning").textContent=""};
+  $("house-options").onsubmit=async e=>{
+    e.preventDefault();
+    const h=settings.houseLink,url=combo.value.trim(),apply=$("house-apply");
+    if(!isAdmin||!can("house")||apply.disabled)return;
+    if(!validCombo(h,url)){
+      $("house-warning").textContent="현재 단지와 평형에 맞는 조합 링크를 입력해 주세요.";
+      return;
+    }
+    apply.disabled=true;
+    try{
+      await fdb.doc("settings/house").update({"houseLink.preset":url});
+      houseDialog.close();
+    }catch(err){
+      $("house-warning").textContent="저장하지 못했습니다. 관리자 권한과 인터넷 연결을 확인해 주세요.";
+    }finally{apply.disabled=false}
+  };
   function drawHouse(){
     const h=settings.houseLink,ready=can("house")&&h&&houseValid(h.url)&&typeof h.name==="string";
     houseForm.hidden=!isAdmin||!can("house")||!!ready;
@@ -1975,6 +2034,8 @@ window.FIREBASE_CONFIG = {
     const active=can("house")&&view==="house";
     $("app").classList.toggle("show-house",active);
     houseView.hidden=!active;
+    presetBtn.hidden=!(active&&ready&&isAdmin);
+    if(presetBtn.hidden&&houseDialog.open)houseDialog.close();
     $("house-sub").textContent=active&&ready?h.name:"";
     if(!active||!ready){
       expandHouse(false);
@@ -1983,13 +2044,14 @@ window.FIREBASE_CONFIG = {
       return;
     }
     const current=houseStage.querySelector("iframe");
-    if(current&&current.getAttribute("src")===h.url)return;
+    const target=validCombo(h,h.preset)?h.preset:h.url;
+    if(current&&current.getAttribute("src")===target)return;
     const frame=document.createElement("iframe");
     frame.title=h.name+" 3D 옵션 비교 | 아파트옵션";
     frame.referrerPolicy="no-referrer";
     frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-downloads allow-pointer-lock");
     frame.allow="fullscreen";
-    frame.src=h.url;
+    frame.src=target;
     houseStage.replaceChildren(frame);
   }
   houseForm.onsubmit=async e=>{
