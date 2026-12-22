@@ -539,6 +539,30 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
  .cb-item>div{grid-row:1/3}.cb-item .btn{justify-self:end}
  #cb-top{gap:8px}
 }
+
+#cb-year{font-size:17px;width:140px;font-weight:600;min-height:42px;text-align:center}
+#cb-details{display:flex;gap:6px}
+#cb-details button{color:var(--muted);font-weight:600}
+#cb-details button[aria-pressed="true"]{background:#44346d;color:white;border-color:transparent}
+#cb-annual small{color:var(--muted);font-size:13px}
+.cb-annual-grid{display:grid;grid-template-columns:68px repeat(3,minmax(0,1fr));text-align:right;align-items:center;gap:12px;width:100%;padding:12px;border:0;font:inherit;color:var(--ink);background:transparent}
+.cb-annual-grid>:first-child{text-align:left;font-weight:600}
+.cb-year-head{margin-top:14px;color:var(--muted);font-size:14px;background:var(--bg);border-radius:9px}
+button.cb-annual-grid{border-bottom:1px solid var(--line);cursor:pointer;min-height:49px;overflow-wrap:anywhere}
+button.cb-annual-grid:hover,button.cb-annual-grid:focus-visible{background:var(--bg)}
+.cb-annual-grid>span{min-width:0}
+.cb-annual-grid .cb-peek{height:4px;display:block;border-radius:4px;margin:5px 0 0 auto;background:currentColor}
+.cb-annual-grid.cb-quiet{color:var(--muted)}
+.cb-annual-grid.cb-current>:first-child{color:var(--groom);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:620px){
+ #cb-year{flex:1;min-width:0}#cb-summary-csv{width:100%}
+ #cb-details button{flex:1}
+ .cb-annual-grid{grid-template-columns:32px repeat(3,minmax(0,1fr));font-size:13px;gap:5px;padding:12px 0;letter-spacing:-.025em}
+ .cb-year-head{padding:8px 3px}
+ #app #cb-annual{padding:12px}
+ .cb-annual-grid>span:not(:first-child){overflow-wrap:anywhere}
+ #cb-list-title,#cb-analysis-title{flex-basis:100%}
+}
 </style>
 </head>
 <body>
@@ -568,7 +592,7 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
       <button data-section="m-planPack" aria-pressed="false">본식 준비물</button>
       <button data-section="plan-files" aria-pressed="false">자료와 설정</button>
     </div>
-    <div id="cash-tabs" role="group" aria-label="가계부 메뉴" hidden><button id="cb-list-tab" aria-pressed="true">월별 내역</button><button id="cb-analysis-tab" aria-pressed="false">지출 분석</button></div>
+    <div id="cash-tabs" role="group" aria-label="가계부 메뉴" hidden><button id="cb-monthly" aria-pressed="true">월별 조회</button><button id="cb-yearly" aria-pressed="false">연간 조회</button></div>
     <div id="trip-nav" role="group" aria-label="신혼여행 메뉴" hidden></div>
   </nav>
   <section class="panel" id="admin" hidden>
@@ -597,24 +621,35 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
       <div class="cb-line cb-month">
         <button class="btn" id="cb-prev" aria-label="이전 달">‹</button>
         <input type="month" min="1900-01" max="9999-12" id="cb-month" aria-label="조회 월">
+        <select id="cb-year" aria-label="조회 연도" hidden></select>
         <button class="btn" id="cb-next" aria-label="다음 달">›</button>
         <button class="btn" id="cb-now">이번 달</button>
       </div>
+      <button class="btn cb-main" id="cb-summary-csv" hidden>월별 합계 CSV 저장</button>
       <button class="btn cb-main" id="cb-add">＋ 내역 추가</button>
     </div>
     <div class="cb-totals">
-      <div><span>월 잔액</span><strong id="cb-net"></strong><small>수입에서 지출을 뺀 금액</small></div>
+      <div><span id="cb-net-label">월 잔액</span><strong id="cb-net"></strong><small>수입에서 지출을 뺀 금액</small></div>
       <div><span>수입</span><strong id="cb-in" class="cb-blue"></strong><small id="cb-incount"></small></div>
       <div><span>지출</span><strong id="cb-out" class="cb-red"></strong><small id="cb-outcount"></small></div>
     </div>
-    <div class="panel cb-budget">
+    <div class="panel cb-budget" id="cb-budget">
       <div class="cb-line"><h2>월 지출 예산</h2><button class="btn" id="cb-set">예산 설정</button></div>
       <div id="cb-meter" hidden><div id="cb-progress"></div></div>
       <div class="cb-line"><span id="cb-left"></span><strong id="cb-percent"></strong></div>
     </div>
     <div role="status" id="cb-status"></div>
+    <section id="cb-annual" class="panel" hidden>
+      <div class="cb-line"><h2 id="cb-annual-title">월별 비교</h2><small>월을 누르면 해당 월의 거래 내역이 열립니다.</small></div>
+      <div class="cb-annual-grid cb-year-head"><span>월</span><span>수입</span><span>지출</span><span>잔액</span></div>
+      <div id="cb-year-rows"></div>
+    </section>
+    <div id="cb-details" role="group" aria-label="조회 기간 상세">
+      <button class="btn" id="cb-list-tab" aria-pressed="true">거래 내역</button>
+      <button class="btn" id="cb-analysis-tab" aria-pressed="false">지출 분석</button>
+    </div>
     <div id="cb-list" class="panel">
-      <div class="cb-line"><h2>거래 내역</h2><button class="btn" id="cb-csv">CSV 저장</button></div>
+      <div class="cb-line"><h2 id="cb-list-title">거래 내역</h2><button class="btn" id="cb-csv">내역 CSV 저장</button></div>
       <div class="cb-filters">
         <input id="cb-search" type="search" placeholder="메모, 분류, 결제수단 검색" aria-label="가계부 검색">
         <select id="cb-type" aria-label="거래 구분"><option value="">전체 거래</option><option value="expense">지출</option><option value="income">수입</option></select>
@@ -624,7 +659,7 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
       <div id="cb-rows"></div>
     </div>
     <div id="cb-analysis" class="panel" hidden>
-      <div class="cb-line"><h2>지출 분석</h2><select id="cb-by" aria-label="지출 분석 기준"><option value="category">분류별</option><option value="party">사용자별</option><option value="pay">결제수단별</option></select></div>
+      <div class="cb-line"><h2 id="cb-analysis-title">지출 분석</h2><select id="cb-by" aria-label="지출 분석 기준"><option value="category">분류별</option><option value="party">사용자별</option><option value="pay">결제수단별</option></select></div>
       <div id="cb-bars"></div>
     </div>
     <dialog id="cb-modal" aria-labelledby="cb-title">
@@ -1087,7 +1122,7 @@ window.FIREBASE_CONFIG = {
   }
   function toCsv(rows){
     if (!rows.length) return "";
-    const cell = s => { s = String(s); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
+    const cell = s => { if(typeof s==="number"&&Number.isFinite(s))return String(s); s = String(s); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
     const head = Object.keys(rows[0]);
     return "\ufeff" + [head.join(","), ...rows.map(r => head.map(h => cell(r[h])).join(","))].join("\r\n");
   }
@@ -2295,7 +2330,57 @@ window.FIREBASE_CONFIG = {
     const currency=x=>x.toLocaleString("ko-KR")+"원";
     const current=()=>todayStr().slice(0,7);
     let month=current(),active=false,rows=[],limit=null,subs=[],gen=0,loaded=false,gotBudget=false;
-    let tab="list",draft=null,busy=false,filtered=[];
+    let tab="list",draft=null,busy=false,filtered=[],annual=false;
+    function groupYear(year,data){
+      const groups=Array.from({length:12},(_,i)=>({key:year+"-"+String(i+1).padStart(2,"0"),items:[]}));
+      for(const r of data){
+        const g=groups[Number(r.date.slice(5,7))-1];
+        if(g&&g.key===r.date.slice(0,7))g.items.push(r);
+      }
+      return groups.map(g=>({key:g.key,count:g.items.length,...totalsOf(g.items)}));
+    }
+    function renderYear(){
+      const box=c("year-rows");box.replaceChildren();
+      c("summary-csv").disabled=!loaded;
+      if(!annual||!loaded)return;
+      const groups=groupYear(month.slice(0,4),rows);
+      const max=Math.max(1,...groups.flatMap(g=>[g.inc,g.out]));
+      for(const g of groups){
+        const label=Number(g.key.slice(5))+"월";
+        const button=el("button","cb-annual-grid"+(g.count?"":" cb-quiet")+(g.key===current()?" cb-current":""));
+        button.type="button";button.title=label+" 거래 "+g.count+"건 보기";
+        button.append(el("span",null,label));
+        for(const key of ["inc","out","net"]){
+          const value=g[key],cell=el("span",!value?"":key==="inc"?"cb-blue":key==="out"||value<0?"cb-red":"",currency(value));
+          if(key!=="net"&&g.count){
+            const bar=el("span","cb-peek");bar.style.width=100*value/max+"%";cell.append(bar);
+          }
+          button.append(cell);
+        }
+        button.onclick=()=>{showTab("list");load(g.key,false);scrollTo(0,0)};
+        box.append(button);
+      }
+    }
+    function showPeriod(){
+      const y=Number(month.slice(0,4)),label=annual?y+"년":y+"년 "+Number(month.slice(5))+"월";
+      c("monthly").setAttribute("aria-pressed",String(!annual));c("yearly").setAttribute("aria-pressed",String(annual));
+      c("month").hidden=c("add").hidden=c("budget").hidden=annual;
+      c("year").hidden=c("annual").hidden=c("summary-csv").hidden=!annual;
+      c("now").textContent=annual?"올해":"이번 달";
+      c("prev").setAttribute("aria-label",annual?"이전 연도":"이전 달");
+      c("next").setAttribute("aria-label",annual?"다음 연도":"다음 달");
+      c("prev").disabled=annual?y<=1900:month==="1900-01";
+      c("next").disabled=annual?y>=9999:month==="9999-12";
+      if(annual){
+        c("year").replaceChildren();
+        for(let yr=Math.min(9999,y+10);yr>=Math.max(1900,y-20);yr--)c("year").add(new Option(yr+"년",String(yr)));
+        c("year").value=String(y);
+      }
+      c("net-label").textContent=annual?"연간 잔액":"월 잔액";
+      c("annual-title").textContent=y+"년 월별 비교";
+      c("list-title").textContent=label+" 거래 내역";
+      c("analysis-title").textContent=label+" 지출 분석";
+    }
     const journal=()=>fdb.collection("cashEntries");
     const budgetDoc=m=>fdb.collection("cashBudgets").doc(m);
     const modal=c("modal");
@@ -2307,7 +2392,7 @@ window.FIREBASE_CONFIG = {
     }
     function clearFilters(){c("search").value=c("type").value=c("who").value=""}
     function display(){
-      const t=totalsOf(rows);
+      const t=totalsOf(rows);renderYear();
       for(const [key,num] of [["net",t.net],["in",t.inc],["out",t.out]])c(key).textContent=loaded?currency(num):"—";
       c("incount").textContent=loaded?t.n+"건":"";
       c("outcount").textContent=loaded?(rows.length-t.n)+"건":"";
@@ -2324,7 +2409,7 @@ window.FIREBASE_CONFIG = {
       const subtotal=totalsOf(filtered);
       c("count").textContent=loaded?filtered.length+"건"+(keyword||kind||party?" / 수입 "+currency(subtotal.inc)+" / 지출 "+currency(subtotal.out):""):"";
       const list=c("rows");list.replaceChildren();
-      if(loaded&&!filtered.length)list.append(el("div","cb-blank",rows.length?"조건에 맞는 거래가 없습니다.":"이번 달 첫 수입이나 지출을 추가해 보세요."));
+      if(loaded&&!filtered.length)list.append(el("div","cb-blank",rows.length?"조건에 맞는 거래가 없습니다.":annual?"선택한 연도에 등록된 거래가 없습니다.":"이번 달 첫 수입이나 지출을 추가해 보세요."));
       for(const r of filtered){
         const line=el("div","cb-item"),info=el("div"),edit=el("button","btn","수정");
         info.append(el("b",null,r.note||r.category),el("small",null,[r.date.slice(5).replace("-","/"),r.note?r.category:"",r.party,r.pay].filter(Boolean).join(" / ")));
@@ -2341,24 +2426,26 @@ window.FIREBASE_CONFIG = {
       }
     }
     function detach(){gen++;subs.splice(0).forEach(fn=>fn());rows=[];limit=null;gotBudget=loaded=false}
-    function load(m){
+    function load(m,yearMode=annual){
       if(!active||!can("cashbook")||!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)||m<"1900-01"||m>"9999-12"){c("month").value=month;return}
-      detach();month=m;c("month").value=m;clearFilters();display();
+      detach();month=m;annual=yearMode;gotBudget=annual;c("month").value=m;showPeriod();clearFilters();display();
       c("status").textContent="내역을 불러오는 중입니다.";
       const token=gen;
-      const fail=()=>{if(gen!==token)return;detach();display();c("status").textContent="가계부를 읽지 못했습니다. 권한과 인터넷 연결을 확인하고 이번 달을 눌러 다시 시도하세요."};
+      const fail=()=>{if(gen!==token)return;detach();display();c("status").textContent="가계부를 읽지 못했습니다. 권한과 인터넷 연결을 확인하고 조회 기간을 다시 선택하세요."};
       function update(){if(loaded&&gotBudget)c("status").textContent="";display()}
-      subs.push(journal().where("date",">=",m+"-01").where("date","<=",m+"-31").onSnapshot(s=>{
+      const year=m.slice(0,4),start=annual?year+"-01-01":m+"-01",end=annual?year+"-12-31":m+"-31";
+      subs.push(journal().where("date",">=",start).where("date","<=",end).onSnapshot(s=>{
         if(token!==gen)return;
         rows=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));loaded=true;update();
       },fail));
+      if(annual)return;
       subs.push(budgetDoc(m).onSnapshot(s=>{
         if(token!==gen)return;
         limit=s.exists?s.data().amount:null;gotBudget=true;update();
       },fail));
     }
     function shift(delta){
-      const [y,m]=month.split("-").map(Number),key=y*12+m-1+delta;
+      const [y,m]=month.split("-").map(Number),key=y*12+m-1+(annual?12:1)*delta;
       load(Math.floor(key/12)+"-"+String(key%12+1).padStart(2,"0"));
     }
     function showTab(which){
@@ -2413,7 +2500,7 @@ window.FIREBASE_CONFIG = {
         modal.close();
         if(!remove&&!budget){
           clearFilters();showTab("list");
-          if(data.date.slice(0,7)!==month)load(data.date.slice(0,7));else display();
+          if(annual?data.date.slice(0,4)!==month.slice(0,4):data.date.slice(0,7)!==month)load(data.date.slice(0,7));else display();
         }
         c("status").textContent=remove?"삭제했습니다.":"저장했습니다.";
       }catch(e){
@@ -2429,19 +2516,30 @@ window.FIREBASE_CONFIG = {
     };
     c("set").onclick=()=>open(null,true);c("add").onclick=()=>open();
     c("kind").onchange=()=>{categories();c("pay").value=c("kind").value==="income"?"계좌이체":"카드"};
-    c("month").onchange=e=>load(e.target.value);c("prev").onclick=()=>shift(-1);c("next").onclick=()=>shift(1);c("now").onclick=()=>load(current());
+    c("monthly").onclick=()=>load(month,false);
+    c("yearly").onclick=()=>load(month,true);
+    c("year").onchange=e=>load(e.target.value+month.slice(4),true);
+    c("summary-csv").onclick=()=>{
+      if(!annual||!loaded||!can("cashbook"))return;
+      const y=month.slice(0,4);
+      const values=groupYear(y,rows).map(g=>({"월":g.key,"건수":g.count,"수입(원)":g.inc,"지출(원)":g.out,"잔액(원)":g.net}));
+      const t=totalsOf(rows);
+      values.push({"월":"합계","건수":rows.length,"수입(원)":t.inc,"지출(원)":t.out,"잔액(원)":t.net});
+      saveFile("가계부_월별합계_"+y+".csv",toCsv(values),"text/csv;charset=utf-8");
+    };
+    c("month").onchange=e=>load(e.target.value,false);c("prev").onclick=()=>shift(-1);c("next").onclick=()=>shift(1);c("now").onclick=()=>load(current());
     for(const id of ["list","analysis"])c(id+"-tab").onclick=()=>showTab(id);
     for(const id of ["search","type","who","by"])c(id).oninput=display;
     c("csv").onclick=()=>{
       if(!filtered.length||!can("cashbook"))return;
       const data=filtered.map(r=>({"날짜":r.date,"구분":r.kind==="income"?"수입":"지출","분류":r.category,"금액(원)":r.amount,"사용자":r.party,"결제수단":r.pay,"메모":r.note}));
-      saveFile("가계부_"+month+".csv",toCsv(data),"text/csv;charset=utf-8");
+      saveFile("가계부_"+(annual?month.slice(0,4):month)+".csv",toCsv(data),"text/csv;charset=utf-8");
     };
     return function toggle(on){
       $("view-cashbook").hidden=$("cash-tabs").hidden=!on;
       if(active===on)return;
       active=on;
-      if(on){showTab("list");load(current())}
+      if(on){showTab("list");load(current(),false)}
       else{detach();draft=null;modal.close();c("form").reset();c("error").textContent=c("status").textContent="";clearFilters();display()}
     }
   })();
