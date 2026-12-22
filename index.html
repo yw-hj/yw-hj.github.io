@@ -563,6 +563,43 @@ button.cb-annual-grid:hover,button.cb-annual-grid:focus-visible{background:var(-
  .cb-annual-grid>span:not(:first-child){overflow-wrap:anywhere}
  #cb-list-title,#cb-analysis-title{flex-basis:100%}
 }
+
+/* Wedding preparation timeline */
+.wc-progress{display:block;width:100%;height:9px;appearance:none;accent-color:var(--groom);border:0;border-radius:10px;background:var(--bg);overflow:hidden}
+.wc-progress::-webkit-progress-bar{background:var(--bg)}
+.wc-progress::-webkit-progress-value{background:var(--groom);border-radius:10px}
+.wc-progress::-moz-progress-bar{background:var(--groom)}
+.wc-tools,.wc-tools label,.wc-item,.wc-box summary{display:flex;align-items:center}
+.wc-tools{justify-content:space-between;gap:6px;flex-wrap:wrap;margin:12px 0}
+.wc-tools label,.wc-item{gap:11px;min-height:46px;cursor:pointer;font-size:15px;color:var(--ink)}
+.wc-tools input,.wc-item input{width:21px;height:21px;flex:none;accent-color:var(--ok);margin:0}
+.wc-hint{font-size:14px;color:var(--muted)}
+.wc-stages{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:16px}
+.wc-box{border:1px solid var(--line);border-radius:12px;scroll-margin-top:15px}
+.wc-box summary{gap:12px;padding:14px 16px;cursor:pointer;list-style:none;border-radius:11px}
+.wc-box summary::-webkit-details-marker{display:none}
+.wc-box summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px 0;flex:none}
+.wc-box[open] summary:after{transform:rotate(225deg);margin:4px 4px 0 0}
+.wc-box[open] summary{border-radius:11px 11px 0 0;background:var(--bg)}
+.wc-box summary:focus-visible{outline:2px solid var(--groom);outline-offset:2px}
+.wc-desc{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;flex:1;word-break:keep-all}
+.wc-desc strong{font-size:14px;color:var(--groom)}
+.wc-desc small{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums}
+.wc-current{border-color:var(--groom)}
+.wc-box.wc-current summary{background:var(--groom-soft)}
+.wc-now{font-size:12px;background:#234b78;color:#fff;border-radius:6px;padding:2px 7px}
+.wc-count{font-size:14px;font-weight:700;white-space:nowrap;min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+.wc-finished .wc-count{color:var(--ok)}
+.wc-item,.wc-box>div:not(:empty){margin:0 16px;border-top:1px solid var(--line);padding:10px 0;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.wc-item input:checked+span{color:var(--muted);text-decoration:line-through}
+@media(max-width:780px){
+ .wc-box summary{padding:12px;gap:8px}
+ .wc-desc small,.wc-desc b{flex-basis:100%;margin:0}
+ .wc-desc b{font-size:15px}
+ .wc-item,.wc-box>div:not(:empty){margin:0 12px}
+ .wc-count{min-width:36px;font-size:13px}
+ .wc-tools label{font-size:14px;gap:7px}
+}
 </style>
 </head>
 <body>
@@ -1460,16 +1497,16 @@ window.FIREBASE_CONFIG = {
   }
   const sumOf = (rows, k, only) => rows.reduce((t, r) => t + (only && r[only] !== true ? 0 : num(r[k])), 0);
   const byOrder = (a, b) => cmp(num(a.order), num(b.order)) || cmp(a.createdAt || "", b.createdAt || "");
-  const PROG = {"완료": 1, "결제완료": 0.66, "예약완료": 0.33};
+
   const isDone = r => r.status === "완료" || (r.status == null && r.done === true);
   const homeStat = {};
 
   const MODS = [
-    { key: "planTasks", col: "planTasks", title: "웨딩 준비 체크리스트", emptyText: "아직 항목이 없습니다. 위에서 추가하거나 시트 내용을 가져오세요.",
-      filter: r => r.kind !== "pack" && r.kind !== "sheet", base: {kind: "task"},
+    { key: "planTasks", col: "planTasks", title: "기간별 준비 체크리스트", emptyText: "",
+      filter: r => r.kind !== "pack" && r.kind !== "sheet" && r.kind !== "periodChecklist" && r.id !== checklistDoc, base: {kind: "task"},
       fields: [
         {k: "title", l: "항목", t: "text", req: true, ph: "예: 예식장 예약"},
-        {k: "due", l: "스케줄", t: "date"},
+        {k: "due", l: "준비 예정일", t: "date"},
         {k: "contract", l: "계약날짜", t: "date"},
         {k: "who", l: "담당자", t: "select", o: ["공동", "신랑", "신부"]},
         {k: "status", l: "상태", t: "select", o: ["미정", "예약완료", "결제완료", "완료"]},
@@ -1483,12 +1520,6 @@ window.FIREBASE_CONFIG = {
       sub: r => [isDate(r.due) ? fmtDate(r.due) + (isDone(r) ? "" : " " + dday(r.due)) : "", r.status || (isDone(r) ? "완료" : "미정"), r.who,
         isDate(r.contract) ? "계약 " + fmtDate(r.contract) : "", r.memo, r.payer ? "결제 " + r.payer : "", r.payNote],
       right: r => (num(r.spent) > 0 ? krw(r.spent) : ""),
-      summary: rows => {
-        const done = rows.filter(isDone).length;
-        const pct = rows.length ? Math.round(rows.reduce((t, r) => t + (isDone(r) ? 1 : PROG[r.status] || 0), 0) / rows.length * 100) : 0;
-        homeStat.plan = rows.length ? "준비 " + pct + "% · " + done + "/" + rows.length + " 완료" : "";
-        return done + "/" + rows.length + " 완료 · 진행률 " + pct + "%";
-      },
       foot: rows => "지출 합계 " + krw(sumOf(rows, "spent")) },
     { key: "planBudget", col: "planBudget", title: "예산 및 지출내역", emptyText: "아직 예산 항목이 없습니다. 위에서 추가하거나 시트 내용을 가져오세요.",
       fields: [
@@ -1562,6 +1593,199 @@ window.FIREBASE_CONFIG = {
       summary: rows => "합계 " + man(sumOf(rows, "amount")) + " · 결제 완료 " + man(sumOf(rows, "amount", "paid")) }
   ];
 
+  // The keys are persistent. Keep them stable when changing labels or moving a task.
+  const weddingStages = [
+    [181,"D-181 이전","예식 방향과 계약",{
+      budget:"전체 예산과 두 사람의 분담 금액 정하기",
+      families:"양가 상견례 일정과 장소 정하기",
+      guests:"양가 예상 하객 수와 희망 예식일 정리하기",
+      venue:"예식장 날짜, 식대, 최소 보증 인원 확인 후 계약하기",
+      studio:"스튜디오, 드레스, 메이크업 업체 예약하기"
+    }],
+    [91,"D-180 ~ D-91","촬영과 주요 예약",{
+      shoot:"촬영 날짜와 의상, 소품 준비하기",
+      photo:"본식 사진과 영상 업체 예약하기",
+      rings:"예물과 결혼반지 주문하기",
+      suits:"신랑 예복 맞춤 또는 대여 일정 잡기",
+      trip:"신혼여행 항공권과 숙소 예약하기"
+    }],
+    [61,"D-90 ~ D-61","청첩장과 가족 준비",{
+      select:"촬영 사진 셀렉과 보정본 수령일 확인하기",
+      invite:"청첩장 이름, 날짜, 장소, 계좌 확인 후 인쇄하기",
+      mobile:"모바일 청첩장과 예식장 지도 확인하기",
+      parents:"혼주 한복, 정장, 헤어와 메이크업 예약하기",
+      roles:"사회자, 축가, 축사 부탁드리기"
+    }],
+    [31,"D-60 ~ D-31","초대와 본식 구성",{
+      send:"청첩장 전달 명단을 나누고 모임 일정 잡기",
+      desk:"신랑측과 신부측 축의대 담당자 정하기",
+      order:"예식 순서와 사회자 대본 초안 정리하기",
+      dress:"본식 드레스 가봉과 예복 최종 피팅 예약하기",
+      media:"식전 영상용 사진과 입장곡 고르기",
+      transport:"지방 하객 이동 차량과 가족 숙박 확인하기",
+      tasting:"예식장 시식과 최종 상담 날짜 정하기"
+    }],
+    [15,"D-30 ~ D-15","인원과 세부 일정",{
+      rsvp:"양가 참석 인원 취합하고 보증 인원 변경 기한 확인하기",
+      vows:"혼인서약서와 성혼선언문 준비하기",
+      bouquet:"부케와 부토니에 주문하고 수령 방법 정하기",
+      gifts:"답례품 수량과 전달 방법 정하기",
+      balance:"업체별 잔금과 결제 수단, 이체 한도 확인하기",
+      travel:"여권, 항공권, 숙소와 이동 예약 내역 대조하기"
+    }],
+    [8,"D-14 ~ D-8","예식장 최종 조율",{
+      guarantee:"예식장에 최종 보증 인원과 식권 수량 전달하기",
+      submit:"식순, 음원, 식전 영상 제출하고 재생 확인하기",
+      time:"메이크업 시작 시간과 예식장 도착 시간 확정하기",
+      group:"가족과 친구 단체 사진 순서 정리하기",
+      parking:"주차와 셔틀 안내를 하객에게 전달하기"
+    }],
+    [2,"D-7 ~ D-2","담당자와 준비물 점검",{
+      share:"양가 가족과 진행 담당자에게 시간표와 연락처 공유하기",
+      ledger:"축의대 담당자와 장부 입력, 식권 배부, 정산 방식 맞추기",
+      handoff:"축의금과 귀중품을 인계받을 사람 정하기",
+      fitting:"예복과 구두, 액세서리 수령 상태 확인하기",
+      bags:"본식 준비물 목록을 보고 가방 나눠 싸기",
+      backup:"서약서 인쇄하고 영상과 음원 예비 파일 챙기기"
+    }],
+    [1,"D-1","결혼식 전날",{
+      ringbag:"반지, 서약서, 예복 가방 최종 확인하기",
+      cash:"헬퍼비와 잔금 결제 준비하기",
+      alarm:"기상 알람과 출발 차량 확인하기",
+      charge:"휴대폰과 축의대 기기 충전하기"
+    }],
+    [0,"D-Day","결혼식 당일",{
+      styling:"메이크업 후 의상과 부케 확인하기",
+      reception:"축의대에 장부와 식권 전달하기",
+      rehearsal:"예식 담당자와 입장 동선, 음향, 반지 전달 순서 확인하기",
+      settle:"양가 축의금과 식권 정산 후 인계하기",
+      belongings:"예식장 잔금 정산하고 소지품 회수하기"
+    }],
+    [-Infinity,"D+1 이후","감사 인사와 마무리",{
+      thanks:"하객과 도움 주신 분들께 감사 인사 전하기",
+      returnItems:"대여한 의상과 소품 반납하기",
+      finalBudget:"축의금 내역과 최종 지출 정리하기",
+      album:"본식 사진과 영상 수령 일정 확인하기"
+    }]
+  ];
+  const checklistDoc="_periodChecksV1";
+  function stageFor(wedding,date){
+    if(!isDate(wedding)||!isDate(date))return weddingStages.length;
+    const days=(Date.parse(wedding)-Date.parse(date))/86400000;
+    return Number.isFinite(days)?weddingStages.findIndex(([min])=>days>=min):weddingStages.length;
+  }
+  function stageRange(wedding,i){
+    if(!isDate(wedding)||!Number.isFinite(Date.parse(wedding))||i>=weddingStages.length)return "";
+    const shift=n=>new Date(Date.parse(wedding)-n*86400000).toISOString().slice(0,10).replaceAll("-",".");
+    const min=weddingStages[i][0];
+    if(!i)return shift(min)+"까지";
+    const max=weddingStages[i-1][0]-1;
+    if(!Number.isFinite(min))return shift(max)+"부터";
+    return min===max?shift(min):shift(max)+" ~ "+shift(min);
+  }
+  let refreshTimeline=null;
+  function makeTimeline(editor,list,sum,ref,say){
+    const bar=el("progress","wc-progress"),tools=el("div","wc-tools"),hint=el("p","wc-hint");
+    bar.max=1;bar.value=0;bar.setAttribute("aria-label","전체 준비 완료율");
+    sum.setAttribute("aria-live","polite");
+    const jump=el("button","btn","현재 기간"),label=el("label"),todo=el("input");
+    jump.type="button";todo.type="checkbox";label.append(todo,"미완료만 보기");
+    tools.append(label,jump);editor.before(bar,tools,hint);
+    const blocks=el("div","wc-stages"),blank=el("p","empty","모든 준비를 완료했어요.");
+    list.before(blocks,blank);list.hidden=blank.hidden=true;
+    const doc=ref.doc(checklistDoc);
+    const stages=[...weddingStages,[null,"직접 추가","일정 미정",{}]].map(([min,period,title,tasks])=>{
+      const box=el("details","wc-box"),head=el("summary"),desc=el("div","wc-desc");
+      const stamp=el("strong",null,period),now=el("span","wc-now","현재"),dates=el("small"),count=el("span","wc-count");
+      desc.append(stamp,now,el("b",null,title),dates);
+      head.append(desc,count);box.append(head);
+      const custom=el("div");
+      box.append(custom);
+      const defaults=Object.entries(tasks).map(([id,name])=>{
+        const line=el("label","wc-item"),input=el("input");
+        input.type="checkbox";
+        input.onchange=()=>{
+          if(!can("plan")){input.checked=!input.checked;return}
+          say("");
+          doc.set({kind:"periodChecklist",checked:{[id]:input.checked}},{merge:true}).catch(()=>{
+            input.checked=states[id]===true;
+            say("체크 상태를 저장하지 못했습니다. 연결과 권한을 확인해 주세요.","err");
+          });
+        };
+        line.append(input,el("span",null,name));box.append(line);
+        return {id,line,input};
+      });
+      blocks.append(box);
+      return {box,head,now,dates,count,defaults,custom,rows:[]};
+    });
+    let states={},lastKey="",current=0,loaded=false;
+    blocks.hidden=true;
+    function update(){
+      const wedding=String(settings.weddingDate||""),today=todayStr(),key=wedding+"/"+today;
+      current=stageFor(wedding,today);
+      const dated=current<weddingStages.length;
+      hint.hidden=dated;
+      hint.textContent=dated?"":"자료와 설정에서 결혼식 날짜를 입력하면 기간별 날짜와 현재 할 일이 표시됩니다.";
+      jump.hidden=!dated;
+      if(!loaded)return;
+      blocks.hidden=false;
+      let total=0,done=0;
+      stages.forEach((g,i)=>{
+        const here=dated&&i===current;
+        g.now.hidden=!here;
+        g.box.classList.toggle("wc-current",here);
+        g.dates.textContent=stageRange(wedding,i);
+        g.dates.hidden=!g.dates.textContent;
+        if(key!==lastKey)g.box.open=dated?here:i===0||i===weddingStages.length;
+        const n=g.defaults.length+g.rows.length;
+        let finished=0;
+        for(const {id,input,line} of g.defaults){
+          input.checked=states[id]===true;
+          if(input.checked)finished++;
+          line.hidden=todo.checked&&input.checked;
+        }
+        for(const {row,node} of g.rows){
+          if(isDone(row))finished++;
+          node.hidden=todo.checked&&isDone(row);
+        }
+        g.count.textContent=finished+" / "+n;
+        g.box.classList.toggle("wc-finished",finished===n);
+        g.box.hidden=!n||(todo.checked&&finished===n);
+        total+=n;done+=finished;
+      });
+      lastKey=key;
+      const pct=Math.round(done/total*100);
+      sum.textContent=done+" / "+total+" 완료  ("+pct+"%)";
+      bar.value=done/total;
+      blank.hidden=!todo.checked||total!==done;
+      homeStat.plan="준비 "+pct+"% ("+done+"/"+total+" 완료)";
+      drawHome();
+    }
+    function reveal(i){
+      const g=stages[i];
+      if(g.box.hidden){todo.checked=false;update()}
+      g.box.open=true;
+      g.head.focus({preventScroll:true});
+      g.box.scrollIntoView({block:"start"});
+    }
+    todo.onchange=update;
+    jump.onclick=()=>reveal(current);
+    return {
+      render(rows,checked){
+        states=checked||{};loaded=true;
+        const nodes=Array.from(list.children);
+        stages.forEach(g=>{g.custom.replaceChildren();g.rows=[]});
+        rows.forEach((row,i)=>{
+          const g=stages[stageFor(settings.weddingDate,row.due)],node=nodes[i];
+          g.rows.push({row,node});g.custom.append(node);
+        });
+        update();
+      },
+      showDate(due){reveal(stageFor(settings.weddingDate,due))},
+      fail(){loaded=false;blocks.hidden=blank.hidden=true;sum.textContent="";bar.value=0;homeStat.plan="";drawHome()}
+    };
+  }
+
   function makeModule(m){
     const host = $("m-" + m.key); host.textContent = "";
     const st = {rows: [], edit: null, armed: null};
@@ -1609,6 +1833,11 @@ window.FIREBASE_CONFIG = {
     const ref = fdb.collection(m.col);
     const say = (t, k) => { note.textContent = t || ""; note.className = "msg" + (k ? " " + k : ""); };
     const bad = () => say("저장하지 못했습니다. 연결과 권한을 확인해 주세요.", "err");
+    const timeline=m.key==="planTasks"?makeTimeline(editor,list,sum,ref,say):null;
+    if(timeline){
+      refreshTimeline=()=>{if(st.ready)draw()};
+      projSubs.push(()=>{refreshTimeline=null});
+    }
     const isOn = r => (m.check.get ? m.check.get(r) : r[m.check.k] === true);
     function reset(){
       if(planner){editor.open=false;toggle.textContent="항목 추가"}
@@ -1624,6 +1853,7 @@ window.FIREBASE_CONFIG = {
         if (f.req && !v){ say(f.l + " 칸을 입력하세요.", "err"); inputs[f.k].focus(); return; }
         d[f.k] = f.t === "number" ? num(v) : v;
       }
+      if(timeline)st.showDue=d.due;
       if (st.edit){ ref.doc(st.edit).update(d).catch(bad); say("수정했습니다.", "ok"); }
       else {
         if (m.check && m.check.k) d[m.check.k] = false;
@@ -1636,7 +1866,7 @@ window.FIREBASE_CONFIG = {
     cancel.addEventListener("click", () => { reset(); say(""); });
     function draw(){
       const rows = m.arrange(st.rows.slice());
-      sum.textContent = m.summary(rows);
+      if(!timeline)sum.textContent = m.summary(rows);
       if (m.foot) foot.textContent = m.foot(rows);
       if(budget){
         sum.textContent="전체 "+rows.length+"건";
@@ -1703,11 +1933,20 @@ window.FIREBASE_CONFIG = {
         }
         row.append(b); list.append(row);
       });
-      empty.hidden = rows.length > 0; empty.textContent = m.emptyText;
+      empty.hidden = !!timeline || rows.length > 0; empty.textContent = m.emptyText;
+      if(timeline){
+        timeline.render(rows,st.checked);
+        if(st.showDue!=null){timeline.showDate(st.showDue);delete st.showDue}
+      }
     }
     projSubs.push(ref.limit(1000).onSnapshot(snap => {
+      if(timeline){
+        const state=snap.docs.find(d=>d.id===checklistDoc);
+        st.checked=state?state.data().checked:{};
+        st.ready=true;
+      }
       st.rows = snap.docs.map(d => ({...d.data(), id: d.id})).filter(m.filter || (() => true)); draw();
-    }, () => { list.textContent = ""; empty.hidden = false; empty.textContent = "불러오지 못했습니다. 관리자에게 이 메뉴 권한을 요청해 주세요."; }));
+    }, () => { if(timeline){st.ready=false;timeline.fail()}list.textContent = ""; empty.hidden = false; empty.textContent = "불러오지 못했습니다. 관리자에게 이 메뉴 권한을 요청해 주세요."; }));
   }
 
   // 결혼식 날짜 · 여행 정보
@@ -1761,6 +2000,7 @@ window.FIREBASE_CONFIG = {
     catch{msg.textContent="저장 권한을 확인하세요."}
   };
   function drawSettings(){
+    if(refreshTimeline)refreshTimeline();
     drawHouse();
     SETS.forEach(([id, k]) => { const i = $(id); if (document.activeElement !== i) i.value = settings[k] == null ? "" : String(settings[k]); });
     const w = String(settings.weddingDate || "");
@@ -1782,6 +2022,7 @@ window.FIREBASE_CONFIG = {
 
   const planButtons=document.querySelectorAll(".planbar button");
   planButtons.forEach(btn=>btn.onclick=()=>{
+    if(btn.dataset.section==="m-planTasks"&&refreshTimeline)refreshTimeline();
     planButtons.forEach(b=>{
       b.setAttribute("aria-pressed",String(b===btn));
       $(b.dataset.section).hidden=b!==btn;
