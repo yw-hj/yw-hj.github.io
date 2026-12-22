@@ -2371,7 +2371,7 @@ window.FIREBASE_CONFIG = {
     function open(entry=null,budget=false){
       if(!can("cashbook")||!active||busy)return;
       draft={entry,budget,month,limit,token:gen};
-      c("form").reset();c("error").textContent="";
+      c("form").reset();c("error").textContent="";c("save").textContent="저장";c("amount").disabled=false;
       c("fields").hidden=c("fields").disabled=budget;
       c("title").textContent=budget?month+" 지출 예산":entry?"내역 수정":"내역 추가";
       c("kind").value=entry?.kind||"expense";categories();
@@ -2387,7 +2387,16 @@ window.FIREBASE_CONFIG = {
       const {entry,budget,token}=d;
       const plain=c("amount").value.replaceAll(",",""),amount=Number(plain);
       if(!remove&&(!/^[0-9]+$/.test(plain)||amount<1||amount>999999999999)){c("error").textContent="금액은 1원 이상 12자리 이하의 정수로 입력해 주세요.";return}
-      if(remove&&!confirm(budget?"이 달의 예산을 해제할까요?":entry.date+" "+entry.category+" "+currency(entry.amount)+" 내역을 삭제할까요?"))return;
+      if(remove&&!d.confirming){
+        d.confirming=true;
+        c("error").textContent=budget?d.month+" 예산을 해제할까요?":entry.date+" "+entry.category+" "+currency(entry.amount)+" 내역을 삭제할까요?";
+        c("delete").textContent=budget?"해제 확정":"삭제 확정";c("save").textContent="취소";
+        c("fields").disabled=true;c("amount").disabled=true;c("save").focus();return
+      }
+      if(!remove&&d.confirming){
+        d.confirming=false;c("fields").disabled=budget;c("amount").disabled=false;
+        c("error").textContent="";c("delete").textContent=budget?"예산 해제":"삭제";c("save").textContent="저장";return
+      }
       const data=budget?{amount}:{date:c("date").value,kind:c("kind").value,category:c("cat").value,pay:c("pay").value,party:c("party").value,note:c("note").value.trim(),amount,rev:(entry?.rev||0)+1};
       const ref=budget?budgetDoc(d.month):entry?journal().doc(entry.id):journal().doc();
       busy=true;c("save").disabled=c("delete").disabled=c("close").disabled=true;c("error").textContent="저장 중입니다.";
