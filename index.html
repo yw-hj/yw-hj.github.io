@@ -481,6 +481,64 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
  #admin .grant-actions button{min-height:44px;flex:1;padding:7px 3px}
  .grant-check{font-size:13px;gap:4px}
 }
+
+.home .c-cashbook{border-top-color:#7354af}
+#cash-tabs{display:flex;gap:6px}
+#nav #cash-tabs button[aria-pressed=true],#view-cashbook .cb-main{background:#59418e;border-color:#59418e;color:#fff}
+#view-cashbook{gap:14px;min-width:0;font-variant-numeric:tabular-nums}
+#view-cashbook [hidden],#cb-status:empty,#cb-error:empty{display:none!important}
+.cb-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#view-cashbook h2{margin:0;font-size:18px}
+#view-cashbook .btn{min-height:42px}
+#cb-month{font:600 17px var(--font-body);border:none;background:transparent;color:inherit;width:160px;min-width:0;padding:4px}
+#cb-prev,#cb-next{font-size:24px;width:42px;line-height:1;padding:0}
+.cb-totals{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px}
+.cb-totals>div{display:grid;gap:6px;align-content:center;padding:18px 20px;border-radius:14px;background:var(--surface);border:1px solid var(--line);overflow-wrap:anywhere;min-width:0}
+.cb-totals>div:first-child{background:#44346d;color:#fff;border-color:transparent}
+.cb-totals strong{font-size:clamp(18px,2.4vw,29px);letter-spacing:-.035em}
+.cb-totals span{font-weight:600;font-size:14px}
+.cb-totals small{opacity:.82;font-size:13px}
+.cb-blue{color:var(--groom)}.cb-red,#cb-error{color:var(--bride)}
+.cb-budget{display:grid;gap:10px;font-size:14px}
+#cb-meter,.cb-track{height:10px;border-radius:8px;background:var(--line);overflow:hidden}
+#cb-progress,.cb-track div{height:100%;border-radius:inherit;background:#8262bf}
+#cb-progress.over{background:var(--bride)}
+#cb-status,#cb-count,.cb-item small,.cb-blank{color:var(--muted);font-size:14px}
+.cb-filters{display:grid;grid-template-columns:minmax(0,1fr) 148px 150px;gap:8px;margin:14px 0}
+.cb-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
+.cb-item small{display:block;margin-top:4px}.cb-item b{font-weight:600}
+.cb-blank{padding:28px 4px;text-align:center}
+#cb-count{padding-bottom:12px}
+#cb-by{width:auto}
+.cb-stat{margin-top:22px}.cb-track{margin-top:8px}
+#cb-modal{padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);width:min(440px,94vw);max-height:92dvh;overflow:auto}
+#cb-modal::backdrop{background:#12132975}
+#cb-form,#cb-fields,#cb-form label{display:grid;gap:12px;min-width:0}
+#cb-fields{padding:0;margin:0;border:0}
+#cb-form label{gap:5px;font-size:14px;font-weight:600}
+.cb-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px}
+#cb-form input,#cb-form select{font-weight:400;font-size:16px;min-width:0;min-height:44px}
+#cb-form #cb-amount{font-size:22px;font-weight:600;text-align:right}
+#cb-save{flex:1}
+@media(min-width:881px){.grant-fields{grid-template-columns:1.6fr repeat(4,minmax(0,1fr))}}
+@media(max-width:880px){.grant-fields{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){
+ #nav #cash-tabs{display:grid;grid-template-columns:1fr 1fr;flex:1}
+ .cb-totals{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .cb-totals>div{padding:13px}.cb-totals>div:first-child{grid-column:1/-1}
+ #cb-net{font-size:26px}.cb-filters{grid-template-columns:1fr 1fr}#cb-search{grid-column:1/-1}
+ .cb-item{gap:8px;font-size:14px}.cb-item small{font-size:12px}
+}
+@media(max-width:550px){
+ .cb-month,#cb-add{width:100%}.cb-month{gap:5px}
+ #cb-month{flex:1;font-size:16px}
+ #app #cb-prev,#app #cb-next{padding:0;width:38px}
+ #cb-modal{padding:14px}.cb-pair{gap:6px}
+ #cb-form input[type=date]{padding-inline:4px}
+ .cb-item{grid-template-columns:minmax(0,1fr) auto}
+ .cb-item>div{grid-row:1/3}.cb-item .btn{justify-self:end}
+ #cb-top{gap:8px}
+}
 </style>
 </head>
 <body>
@@ -510,12 +568,13 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
       <button data-section="m-planPack" aria-pressed="false">본식 준비물</button>
       <button data-section="plan-files" aria-pressed="false">자료와 설정</button>
     </div>
+    <div id="cash-tabs" role="group" aria-label="가계부 메뉴" hidden><button id="cb-list-tab" aria-pressed="true">월별 내역</button><button id="cb-analysis-tab" aria-pressed="false">지출 분석</button></div>
     <div id="trip-nav" role="group" aria-label="신혼여행 메뉴" hidden></div>
   </nav>
   <section class="panel" id="admin" hidden>
     <div class="list-head"><h2>가입 승인 및 접근 권한</h2><span id="admin-count" class="next-no"></span></div>
     <p>회원별로 축의금 장부의 범위를 고르고 허용할 메뉴를 체크하세요. 승인하거나 변경 사항을 저장하면 적용됩니다. 허용된 장부에서는 조회, 접수, 수정, 삭제와 내보내기가 가능합니다.</p>
-    <div class="admin-tools"><input type="search" id="member-search" aria-label="이름 또는 이메일 검색" placeholder="이름 또는 이메일 검색"><select id="member-filter" aria-label="권한 필터"><option value="">모든 회원</option><option>승인 대기</option><option>일부 승인</option><option value="groom">신랑측 허용</option><option value="bride">신부측 허용</option><option value="plan">결혼 계획 허용</option><option value="honeymoon">신혼여행 허용</option><option value="house">신혼집 허용</option><option>전체 승인</option><option>관리자</option></select></div>
+    <div class="admin-tools"><input type="search" id="member-search" aria-label="이름 또는 이메일 검색" placeholder="이름 또는 이메일 검색"><select id="member-filter" aria-label="권한 필터"><option value="">모든 회원</option><option>승인 대기</option><option>일부 승인</option><option value="groom">신랑측 허용</option><option value="bride">신부측 허용</option><option value="plan">결혼 계획 허용</option><option value="honeymoon">신혼여행 허용</option><option value="house">신혼집 허용</option><option value="cashbook">가계부 허용</option><option>전체 승인</option><option>관리자</option></select></div>
     <p role="status" id="member-msg"></p><div class="ulist" id="users"></div>
   </section>
   <div class="banner" id="banner" hidden></div>
@@ -531,8 +590,64 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
       <input aria-label="아파트옵션 주소" type="url" placeholder="아파트옵션 주소" required>
       <button class="btn" type="submit">신혼집 연결</button><small role="status"></small>
     </form>
+    <a class="card c-cashbook" hidden href="#cashbook"><span class="ct">가계부</span><span class="cd">수입과 지출, 월별 예산</span><span class="cs">월별 내역 보기 →</span></a>
   </div>
-
+  <section id="view-cashbook" class="view" hidden aria-label="공동 가계부">
+    <div class="cb-line cb-top">
+      <div class="cb-line cb-month">
+        <button class="btn" id="cb-prev" aria-label="이전 달">‹</button>
+        <input type="month" min="1900-01" max="9999-12" id="cb-month" aria-label="조회 월">
+        <button class="btn" id="cb-next" aria-label="다음 달">›</button>
+        <button class="btn" id="cb-now">이번 달</button>
+      </div>
+      <button class="btn cb-main" id="cb-add">＋ 내역 추가</button>
+    </div>
+    <div class="cb-totals">
+      <div><span>월 잔액</span><strong id="cb-net"></strong><small>수입에서 지출을 뺀 금액</small></div>
+      <div><span>수입</span><strong id="cb-in" class="cb-blue"></strong><small id="cb-incount"></small></div>
+      <div><span>지출</span><strong id="cb-out" class="cb-red"></strong><small id="cb-outcount"></small></div>
+    </div>
+    <div class="panel cb-budget">
+      <div class="cb-line"><h2>월 지출 예산</h2><button class="btn" id="cb-set">예산 설정</button></div>
+      <div id="cb-meter" hidden><div id="cb-progress"></div></div>
+      <div class="cb-line"><span id="cb-left"></span><strong id="cb-percent"></strong></div>
+    </div>
+    <div role="status" id="cb-status"></div>
+    <div id="cb-list" class="panel">
+      <div class="cb-line"><h2>거래 내역</h2><button class="btn" id="cb-csv">CSV 저장</button></div>
+      <div class="cb-filters">
+        <input id="cb-search" type="search" placeholder="메모, 분류, 결제수단 검색" aria-label="가계부 검색">
+        <select id="cb-type" aria-label="거래 구분"><option value="">전체 거래</option><option value="expense">지출</option><option value="income">수입</option></select>
+        <select id="cb-who" aria-label="사용자 필터"><option value="">전체 사용자</option><option>공동</option><option>신랑</option><option>신부</option></select>
+      </div>
+      <div id="cb-count"></div>
+      <div id="cb-rows"></div>
+    </div>
+    <div id="cb-analysis" class="panel" hidden>
+      <div class="cb-line"><h2>지출 분석</h2><select id="cb-by" aria-label="지출 분석 기준"><option value="category">분류별</option><option value="party">사용자별</option><option value="pay">결제수단별</option></select></div>
+      <div id="cb-bars"></div>
+    </div>
+    <dialog id="cb-modal" aria-labelledby="cb-title">
+      <form id="cb-form" autocomplete="off">
+        <div class="cb-line"><h2 id="cb-title">내역 추가</h2><button class="btn" type="button" id="cb-close" aria-label="닫기">✕</button></div>
+        <fieldset id="cb-fields">
+          <div class="cb-pair">
+            <label>구분<select id="cb-kind"><option value="expense">지출</option><option value="income">수입</option></select></label>
+            <label>날짜<input type="date" required id="cb-date" min="1900-01-01" max="9999-12-31"></label>
+          </div>
+          <label>분류<select id="cb-cat"></select></label>
+          <div class="cb-pair">
+            <label>사용자<select id="cb-party"><option>공동</option><option>신랑</option><option>신부</option></select></label>
+            <label>결제수단<select id="cb-pay"><option>카드</option><option>계좌이체</option><option>현금</option><option>기타</option></select></label>
+          </div>
+          <label>메모<input type="text" placeholder="예) 주말 장보기" id="cb-note" maxlength="160"></label>
+        </fieldset>
+        <label>금액 (원)<input type="text" inputmode="numeric" id="cb-amount" maxlength="15" placeholder="0" required></label>
+        <div role="alert" id="cb-error"></div>
+        <div class="cb-line"><button type="button" class="btn cb-red" id="cb-delete" hidden>삭제</button><button type="submit" class="btn cb-main" id="cb-save">저장</button></div>
+      </form>
+    </dialog>
+  </section>
   <section id="view-house" hidden aria-label="신혼집">
     <div class="house-bar">
       <a href="#">← 처음으로</a>
@@ -1065,12 +1180,12 @@ window.FIREBASE_CONFIG = {
   // ---------- 저장소: Firebase (로그인 · 승인 · 공유 저장) ----------
   const gate = $("gate"), app = $("app");
   let fdb = null, auth = null, base = null, me = null, isAdmin = false;
-  const ACCESS={groom:"축의금 신랑측",bride:"축의금 신부측",plan:"결혼 계획",honeymoon:"신혼여행",house:"신혼집"};
+  const ACCESS={groom:"축의금 신랑측",bride:"축의금 신부측",plan:"결혼 계획",honeymoon:"신혼여행",house:"신혼집",cashbook:"가계부"};
   const KEYS=Object.keys(ACCESS),SIDES=["groom","bride"];
   let grants=[],accessVersion=0;
   function permissions(u){
     if(!u||u.approved!==true)return [];
-    if(!Object.hasOwn(u,"access"))return u.full===true?[...KEYS]:[...SIDES];
+    if(!Object.hasOwn(u,"access"))return u.full===true?KEYS.filter(k=>k!=="cashbook"):[...SIDES];
     return KEYS.filter(k=>Array.isArray(u.access)&&u.access.includes(k));
   }
   const can=k=>grants.includes(k),hasLedger=()=>SIDES.some(can);
@@ -1128,7 +1243,7 @@ window.FIREBASE_CONFIG = {
     if (unsubUsers){ unsubUsers(); unsubUsers = null; }
     clearTimeout(pendTimer); pendTimer = null;
     gifts = []; loaded = false; col = null; editingId = null; armedId = null;
-    grants=[];accessVersion++;$("q").value="";$("form").reset();msg("");gsMsg("");$("view-ledger").hidden=true;$("view-plan").hidden=true;$("view-honeymoon").hidden=true;
+    cashUI(false);grants=[];accessVersion++;$("q").value="";$("form").reset();msg("");gsMsg("");$("view-ledger").hidden=true;$("view-plan").hidden=true;$("view-honeymoon").hidden=true;
     $("budget-import").hidden=true;$("budget-url").value="";$("budget-url").oninput();$("admin-home").hidden=true; $("users").replaceChildren(); $("member-msg").textContent=""; $("member-search").value=""; $("member-filter").value=""; stopProjects(); $("nav").hidden = true; $("view-home").hidden = true; $("admin").hidden = true; banner(""); renderAll();
   }
 
@@ -1290,7 +1405,7 @@ window.FIREBASE_CONFIG = {
   // ---------- 프로젝트: 결혼 계획 · 신혼여행 ----------
   let view = "ledger", projOn = false;
   const projSubs = [];
-  const VIEWS = {house:"신혼집",admin:"관리자",home: "예원해정 결혼준비", ledger: "축의금 접수 장부", plan: "결혼 계획", honeymoon: "신혼여행"};
+  const VIEWS = {cashbook:"가계부",house:"신혼집",admin:"관리자",home: "예원해정 결혼준비", ledger: "축의금 접수 장부", plan: "결혼 계획", honeymoon: "신혼여행"};
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const cmp = (a, b) => (a > b ? 1 : a < b ? -1 : 0);
   const num = v => Math.max(0, Number(v) || 0);
@@ -2170,15 +2285,169 @@ window.FIREBASE_CONFIG = {
     MODS.forEach(m => { $("m-" + m.key).textContent = ""; });
     $("sheets-list").textContent = ""; $("sheets-count").textContent = ""; $("sheets-empty").hidden = false;
   }
+  // Shared monthly household ledger
+  const cashUI=(()=>{
+    const c=id=>$("cb-"+id);
+    const cats={
+      expense:["식비","장보기","카페","주거비","공과금","교통","통신","의료","생활용품","쇼핑","문화와 여가","여행","경조사","보험","기타"],
+      income:["급여","상여금","부수입","이자","환급","기타"]
+    };
+    const currency=x=>x.toLocaleString("ko-KR")+"원";
+    const current=()=>todayStr().slice(0,7);
+    let month=current(),active=false,rows=[],limit=null,subs=[],gen=0,loaded=false,gotBudget=false;
+    let tab="list",draft=null,busy=false,filtered=[];
+    const journal=()=>fdb.collection("cashEntries");
+    const budgetDoc=m=>fdb.collection("cashBudgets").doc(m);
+    const modal=c("modal");
+    const signed=r=>r.kind==="income"?r.amount:-r.amount;
+    function totalsOf(data){
+      let inc=0,out=0,n=0;
+      for(const r of data)if(r.kind==="income"){inc+=r.amount;n++}else out+=r.amount;
+      return {inc,out,n,net:inc-out};
+    }
+    function clearFilters(){c("search").value=c("type").value=c("who").value=""}
+    function display(){
+      const t=totalsOf(rows);
+      for(const [key,num] of [["net",t.net],["in",t.inc],["out",t.out]])c(key).textContent=loaded?currency(num):"—";
+      c("incount").textContent=loaded?t.n+"건":"";
+      c("outcount").textContent=loaded?(rows.length-t.n)+"건":"";
+      c("set").disabled=!gotBudget;c("add").disabled=!loaded;
+      c("set").textContent=limit?"예산 변경":"예산 설정";
+      c("left").textContent=gotBudget&&loaded?(limit?"예산 "+currency(limit)+" / "+currency(Math.abs(limit-t.out))+(limit<t.out?" 초과":" 남음"):"한 달 지출 한도를 정해 보세요."):"";
+      c("percent").textContent=limit&&loaded?Math.round(1000*t.out/limit)/10+"% 사용":"";
+      c("meter").hidden=!limit||!loaded;
+      c("progress").style.width=(limit?Math.min(100,100*t.out/limit):0)+"%";
+      c("progress").classList.toggle("over",!!limit&&t.out>limit);
+      const keyword=c("search").value.trim().toLowerCase(),kind=c("type").value,party=c("who").value;
+      filtered=rows.filter(r=>(!kind||kind===r.kind)&&(!party||r.party===party)&&[r.category,r.note,r.party,r.pay].join(" ").toLowerCase().includes(keyword));
+      c("csv").disabled=!filtered.length;
+      const subtotal=totalsOf(filtered);
+      c("count").textContent=loaded?filtered.length+"건"+(keyword||kind||party?" / 수입 "+currency(subtotal.inc)+" / 지출 "+currency(subtotal.out):""):"";
+      const list=c("rows");list.replaceChildren();
+      if(loaded&&!filtered.length)list.append(el("div","cb-blank",rows.length?"조건에 맞는 거래가 없습니다.":"이번 달 첫 수입이나 지출을 추가해 보세요."));
+      for(const r of filtered){
+        const line=el("div","cb-item"),info=el("div"),edit=el("button","btn","수정");
+        info.append(el("b",null,r.note||r.category),el("small",null,[r.date.slice(5).replace("-","/"),r.note?r.category:"",r.party,r.pay].filter(Boolean).join(" / ")));
+        edit.onclick=()=>open(r);edit.setAttribute("aria-label",(r.note||r.category)+" 수정");
+        line.append(info,el("strong",r.kind==="income"?"cb-blue":"cb-red",(signed(r)>0?"+":"−")+currency(r.amount)),edit);list.append(line);
+      }
+      const bars=c("bars"),by=c("by").value,groups=new Map();bars.replaceChildren();
+      for(const r of rows)if(r.kind==="expense")groups.set(r[by],(groups.get(r[by])||0)+r.amount);
+      if(loaded&&!t.out)bars.append(el("div","cb-blank","지출을 등록하면 항목별 금액과 비중이 표시됩니다."));
+      for(const [k,v] of [...groups].sort((a,b)=>b[1]-a[1])){
+        const stat=el("div","cb-stat"),head=el("div","cb-line"),track=el("div","cb-track"),bar=el("div"),pct=v*100/t.out;
+        head.append(el("b",null,k),el("span",null,currency(v)+" / "+pct.toFixed(1)+"%"));
+        bar.style.width=pct+"%";track.append(bar);stat.append(head,track);bars.append(stat);
+      }
+    }
+    function detach(){gen++;subs.splice(0).forEach(fn=>fn());rows=[];limit=null;gotBudget=loaded=false}
+    function load(m){
+      if(!active||!can("cashbook")||!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)||m<"1900-01"||m>"9999-12"){c("month").value=month;return}
+      detach();month=m;c("month").value=m;clearFilters();display();
+      c("status").textContent="내역을 불러오는 중입니다.";
+      const token=gen;
+      const fail=()=>{if(gen!==token)return;detach();display();c("status").textContent="가계부를 읽지 못했습니다. 권한과 인터넷 연결을 확인하고 이번 달을 눌러 다시 시도하세요."};
+      function update(){if(loaded&&gotBudget)c("status").textContent="";display()}
+      subs.push(journal().where("date",">=",m+"-01").where("date","<=",m+"-31").onSnapshot(s=>{
+        if(token!==gen)return;
+        rows=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));loaded=true;update();
+      },fail));
+      subs.push(budgetDoc(m).onSnapshot(s=>{
+        if(token!==gen)return;
+        limit=s.exists?s.data().amount:null;gotBudget=true;update();
+      },fail));
+    }
+    function shift(delta){
+      const [y,m]=month.split("-").map(Number),key=y*12+m-1+delta;
+      load(Math.floor(key/12)+"-"+String(key%12+1).padStart(2,"0"));
+    }
+    function showTab(which){
+      tab=which;
+      for(const id of ["list","analysis"]){c(id).hidden=which!==id;c(id+"-tab").setAttribute("aria-pressed",String(which===id))}
+    }
+    function categories(){
+      c("cat").replaceChildren(...cats[c("kind").value].map(k=>new Option(k,k)));
+    }
+    function open(entry=null,budget=false){
+      if(!can("cashbook")||!active||busy)return;
+      draft={entry,budget,month,limit,token:gen};
+      c("form").reset();c("error").textContent="";
+      c("fields").hidden=c("fields").disabled=budget;
+      c("title").textContent=budget?month+" 지출 예산":entry?"내역 수정":"내역 추가";
+      c("kind").value=entry?.kind||"expense";categories();
+      c("date").value=entry?.date||(month===current()?todayStr():month+"-01");
+      if(entry){for(const k of ["note","party","pay"])c(k).value=entry[k];c("cat").value=entry.category}
+      c("amount").value=(budget?limit:entry?.amount)?.toLocaleString("ko-KR")||"";
+      c("delete").hidden=budget?!limit:!entry;
+      c("delete").textContent=budget?"예산 해제":"삭제";
+      modal.showModal();c("amount").focus();
+    }
+    async function write(remove){
+      const d=draft;if(!d||d.token!==gen||busy||!can("cashbook"))return;
+      const {entry,budget,token}=d;
+      const plain=c("amount").value.replaceAll(",",""),amount=Number(plain);
+      if(!remove&&(!/^[0-9]+$/.test(plain)||amount<1||amount>999999999999)){c("error").textContent="금액은 1원 이상 12자리 이하의 정수로 입력해 주세요.";return}
+      if(remove&&!confirm(budget?"이 달의 예산을 해제할까요?":entry.date+" "+entry.category+" "+currency(entry.amount)+" 내역을 삭제할까요?"))return;
+      const data=budget?{amount}:{date:c("date").value,kind:c("kind").value,category:c("cat").value,pay:c("pay").value,party:c("party").value,note:c("note").value.trim(),amount,rev:(entry?.rev||0)+1};
+      const ref=budget?budgetDoc(d.month):entry?journal().doc(entry.id):journal().doc();
+      busy=true;c("save").disabled=c("delete").disabled=c("close").disabled=true;c("error").textContent="저장 중입니다.";
+      try{
+        await fdb.runTransaction(async tx=>{
+          if(token!==gen||!can("cashbook"))throw Error("stale");
+          if(budget||entry){
+            const snapshot=await tx.get(ref);
+            if(budget?(snapshot.data()?.amount??null)!==d.limit:snapshot.data()?.rev!==entry.rev)throw Error("stale");
+          }
+          if(remove)tx.delete(ref);else tx.set(ref,data);
+        });
+        if(token!==gen)return;
+        modal.close();
+        if(!remove&&!budget){
+          clearFilters();showTab("list");
+          if(data.date.slice(0,7)!==month)load(data.date.slice(0,7));else display();
+        }
+        c("status").textContent=remove?"삭제했습니다.":"저장했습니다.";
+      }catch(e){
+        if(token===gen)c("error").textContent=e.message==="stale"?"다른 곳에서 변경된 내역입니다. 닫고 다시 선택해 주세요.":"저장하지 못했습니다. 인터넷 연결과 가계부 권한을 확인하세요.";
+      }finally{busy=false;c("save").disabled=c("delete").disabled=c("close").disabled=false}
+    }
+    c("form").onsubmit=e=>{e.preventDefault();write(false)};
+    c("delete").onclick=()=>write(true);c("close").onclick=()=>modal.close();
+    modal.oncancel=e=>{if(busy)e.preventDefault()};
+    c("amount").oninput=e=>{
+      const field=e.target,raw=field.value.replaceAll(",","");
+      if(/^\d{1,12}$/.test(raw))field.value=Number(raw).toLocaleString("ko-KR");
+    };
+    c("set").onclick=()=>open(null,true);c("add").onclick=()=>open();
+    c("kind").onchange=()=>{categories();c("pay").value=c("kind").value==="income"?"계좌이체":"카드"};
+    c("month").onchange=e=>load(e.target.value);c("prev").onclick=()=>shift(-1);c("next").onclick=()=>shift(1);c("now").onclick=()=>load(current());
+    for(const id of ["list","analysis"])c(id+"-tab").onclick=()=>showTab(id);
+    for(const id of ["search","type","who","by"])c(id).oninput=display;
+    c("csv").onclick=()=>{
+      if(!filtered.length||!can("cashbook"))return;
+      const data=filtered.map(r=>({"날짜":r.date,"구분":r.kind==="income"?"수입":"지출","분류":r.category,"금액(원)":r.amount,"사용자":r.party,"결제수단":r.pay,"메모":r.note}));
+      saveFile("가계부_"+month+".csv",toCsv(data),"text/csv;charset=utf-8");
+    };
+    return function toggle(on){
+      $("view-cashbook").hidden=$("cash-tabs").hidden=!on;
+      if(active===on)return;
+      active=on;
+      if(on){showTab("list");load(current())}
+      else{detach();draft=null;modal.close();c("form").reset();c("error").textContent=c("status").textContent="";clearFilters();display()}
+    }
+  })();
+
   function route(){
     let v = location.hash.slice(1) || "home";
     const tIndex=["summary","honeymoon","stays","food","tickets","bookings","travelcost","packing","sheets","rental"].indexOf(v);
     if(tIndex>=0){v="honeymoon";travelPage=tIndex;travelFilter=tIndex===2?"예약완료":""}
     if (!Object.hasOwn(VIEWS,v) || (v === "admin" && !isAdmin)) v = "home";
-    if((v==="ledger"&&!hasLedger())||(["house","plan","honeymoon"].includes(v)&&!can(v)))v="home";
+    if((v==="ledger"&&!hasLedger())||(["house","plan","honeymoon","cashbook"].includes(v)&&!can(v)))v="home";
     document.querySelector(".c-ledger").hidden=!hasLedger();
     document.querySelector(".c-plan").hidden=!can("plan");
     document.querySelector(".c-trip").hidden=!can("honeymoon");
+    document.querySelector(".c-cashbook").hidden=!can("cashbook");
+    cashUI(v==="cashbook"&&can("cashbook"));
     $("view-home").style.setProperty("--granted",String(Math.max(1,Number(hasLedger())+KEYS.slice(2).filter(can).length)));
     view = v;
     $("admin").hidden = !isAdmin || v !== "admin";
@@ -2200,7 +2469,7 @@ window.FIREBASE_CONFIG = {
     scrollTo(0, 0);
   }
   function applyAccess(){
-    if(KEYS.slice(2).some(can))startProjects();
+    if(Object.keys(FIELDS).some(can))startProjects();
     route();
   }
   // 사이트에 들어오면 항상 첫 화면부터 보여 준다.
