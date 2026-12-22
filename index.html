@@ -342,6 +342,17 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
 #travel-body .ev-card:nth-child(2) .ev-links a:first-child{background:#244975}
 .ev-extra summary{background:var(--bg);padding:13px;border-radius:9px;font-weight:600}
 @media(max-width:760px){.ev-duo{grid-template-columns:1fr}.ev-content{padding:14px}.ev-specs span{font-size:12px}.ev-specs strong{font-size:14px}}
+.flr-box{background:#f4f7fa;padding:13px;border-radius:12px;display:grid;gap:8px;grid-template-columns:minmax(0,1fr);font-size:14px;line-height:1.55;margin-top:auto}
+.flr-row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.flr-box summary{font-weight:700;cursor:pointer;padding:7px 0;color:#183d63}
+.flr-box details{border-top:1px solid #d6dfe7}
+.flr-box iframe{width:100%;height:230px;border:0;border-radius:9px}
+.flr-box input[type=search]{width:100%;min-width:0;background:white;border:1px solid #bccbd7;padding:10px;border-radius:8px;font-size:16px}
+.flr-box label{display:flex;align-items:center;gap:6px;margin:9px 0}
+.flr-box input[type=checkbox]{width:18px;height:18px;margin:0}
+.flr-hit{padding:7px 0;border-bottom:1px solid #dae4eb;display:flex;justify-content:space-between;gap:6px}
+.flr-box button{padding:6px 10px;font-size:13px}
+.flr-box+.ev-links{margin-top:0}
 </style>
 </head>
 <body>
@@ -1575,7 +1586,9 @@ window.FIREBASE_CONFIG = {
     }
     const map=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
     const cars=el("div","ev-duo");
-    body.append(cars);
+    const shuttle=el("p","trip-note","피렌체 공항 FLR → Palagio degli Spini 렌터카 센터 | Via del Termine 주차 정산소 옆 정류장에서 무료 셔틀 탑승 (약 20분 간격) ");
+    shuttle.append(travelLink("공항 안내 ↗","https://firenze-airport.it/en/passengers/transports/car-rentals"));
+    body.append(shuttle,cars);
     const models=[
       {name:"Jeep Avenger EV",use:"짐이 많다면",type:"소형 SUV",vendor:"Europcar",price:"약 €108",basis:"Renty 피렌체 공항 7일 €253을 3일로 환산. 단기 요금은 더 높을 수 있습니다.",space:"355 L",range:"310 km",length:"4.08 m",copy:"쇼핑 짐까지 실을 두 분께 추천해요. 푸조보다 차체는 약 3cm 길고 트렁크는 46L 넓습니다.",url:tripSources[12],priceUrl:"https://renty.co.it/it/cars/jeep-avenger-ev/florence",spec:"https://ev-database.org/car/1816/Jeep-Avenger-Electric",img:"https://parkers-images.bauersecure.com/wp-images/259376/driving-moving-exterior/043-jeep-avenger-suv-review.jpg",credit:"https://www.parkers.co.uk/jeep/avenger/review/engines/",alt:"https://www.njuskalo.hr/image-w920x690/novi-auti/jeep-avenger-bev-54kwh-longitude-slika-257523061.jpg",altCredit:"https://www.njuskalo.hr/novi-auti/jeep-avenger-bev-54kwh-longitude-oglas-47932457"},
       {name:"Peugeot e-208",use:"비용을 아끼려면",type:"소형 해치백",vendor:"Drivalia",price:"약 €67~98",basis:"2026년 12월 피렌체 공항 3일 사례. Drivalia €22.26 × 3일과 공항 인근 €98 상품 기준.",space:"309 L",range:"315 km",length:"4.06 m",copy:"작은 짐으로 이동할 때 좋아요. 큰 캐리어 두 개라면 뒷좌석을 접어야 할 수 있습니다.",url:"https://www.drivalia.it/",priceUrl:"https://smartrents.it/en/car-makes/peugeot/in/aeroporto-firenze-peretola",spec:"https://ev-database.org/car/1949/Peugeot-e-208-51-kWh",img:"https://parkers-images.bauersecure.com/gallery-image/wp-images/3969/driving-moving-exterior/852x568/61-peugeot-e-208.jpg",credit:"https://www.parkers.co.uk/peugeot/e-208/review/practicality/",alt:"https://s1.elespanol.com/2019/05/31/actualidad/actualidad_402722521_124350166_1706x960.jpg",altCredit:"https://www.elespanol.com/reportajes/20190602/electricos-comprar-peugeot-vw-id3-opel-corsa-e/402710809_0.html"}
@@ -1590,8 +1603,34 @@ window.FIREBASE_CONFIG = {
       for(const [label,val] of [["트렁크",m.space],["예상 주행거리",m.range],["차량 길이",m.length]]){
         const item=el("div");item.append(el("span",null,label),el("strong",null,val));specs.append(item)
       }
-      const links=el("div","ev-links");links.append(travelLink(m.vendor+" 예약 조회 ↗",m.url),travelLink("가격 근거 ↗",m.priceUrl),travelLink("제원 ↗",m.spec));
+      const links=el("div","ev-links");links.append(travelLink("날짜별 대여 차량 조회 ↗",m.url),travelLink("가격 근거 ↗",m.priceUrl),travelLink("제원 ↗",m.spec));
       content.append(el("span","ev-brand",m.vendor+"  /  "+m.type+"  /  전기차 자동변속"),el("h3",null,m.name),price,specs,el("p",null,m.copy),el("small",null,m.basis+" 보증금 예시 €500 별도."),links);
+      const eu=m.vendor==="Europcar", phone=eu?"+39 055 318609":"+39 055 0736366";
+      const box=el("section","flr-box"),row=el("div","flr-row"),addr="Via Palagio degli Spini, Firenze, Italia",q=m.vendor+" Firenze Aeroporto "+addr;
+      const tel=el("a",null,phone);tel.href="tel:"+phone.replaceAll(" ","");
+      row.append(tel,travelLink("Google 지도 ↗",map(q)),travelLink("반납 길찾기 ↗","https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(q)));
+      const geo=el("details");geo.append(el("summary",null,"지점 지도 펼쳐보기"));
+      geo.ontoggle=()=>{if(geo.open&&!geo.querySelector("iframe")){
+        const frame=el("iframe");frame.title=m.vendor+" 피렌체 공항 지점";frame.src="https://maps.google.com/maps?q="+encodeURIComponent(q)+"&z=16&output=embed";geo.append(frame)
+      }};
+      const fleet=eu?[["Jeep Avenger EV","지프 어벤저"],["Tesla Model Y Long Range","테슬라 모델Y"],["Tesla Model 3 Long Range","테슬라 모델3"],["Fiat 500e","피아트"],["Fiat 600e","피아트"],["Peugeot e-2008","푸조"],["MG 4","엠지"],["Citroën ë-C3","시트로엥"],["Citroën ë-C4","시트로엥"],["Alfa Romeo Junior","알파로메오 주니어"]]:[["Peugeot e-208","푸조"],["Fiat 500","피아트",false],["Fiat Panda","피아트 판다",false]];
+      const find=el("details"),input=el("input"),hits=el("div"),reset=el("button",null,"초기화"),filters=el("div","flr-row"),label=el("label"),ev=el("input");
+      input.type="search";input.placeholder=eu?"지프, 테슬라, 500e":"푸조, 208, 피아트";input.setAttribute("aria-label",m.vendor+" 차종 검색");
+      reset.type="button";ev.type="checkbox";label.append(ev,"전기차만");filters.append(label,reset);
+      hits.setAttribute("aria-live","polite");
+      const clean=v=>v.toLowerCase().replaceAll("ë","e").replace(/[\\s-]/g,"");
+      function showFleet(){
+        const found=fleet.filter(([name,ko,e=true])=>(!ev.checked||e)&&clean(name+" "+ko+" "+name.split(" ").slice(1).join(" ")).includes(clean(input.value)));
+        hits.replaceChildren(el("small",null,found.length?found.length+"개 차종":"검색 결과가 없습니다. 다른 차명을 입력하세요."));
+        for(const [name,ko,e=true] of found){
+          const line=el("div","flr-hit",name);
+          line.append(travelLink(e?"전기차 ↗":"연료 확인 ↗",eu?"https://www.ev.europcar.it/en/fleet/":e?m.priceUrl:"https://www.qeeqstore.com/stores/store-1237839-supplier-487"));hits.append(line)
+        }
+      }
+      input.oninput=ev.onchange=showFleet;reset.onclick=()=>{input.value="";ev.checked=false;showFleet();input.focus()};showFleet();
+      find.append(el("summary",null,"보유차량 검색 ("+fleet.length+"종)"),input,filters,hits,el("small",null,(eu?"이탈리아 공식 전기차 목록":"피렌체 공항 대여 사례")+" 기준입니다. 실시간 재고와 요금은 아래 공식 사이트에서 Firenze Aeroporto와 일정을 입력해 확인하세요."));
+      box.append(el("strong",null,m.vendor+" 피렌체 공항점"),el("span",null,addr),row,geo,find);
+      links.before(box);
       card.append(fig,content);cars.append(card)
     }
     body.append(el("p","trip-note","피렌체 공항 공개 가격을 비교한 예시입니다. 3월 실제 견적과 배정 차종은 예약 시 확인하세요. 주행거리는 EV Database 복합 추정치로 기온과 속도에 따라 달라집니다. 충전비는 400km 기준 약 €58을 별도로 잡았습니다."));
