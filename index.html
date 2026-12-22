@@ -428,6 +428,32 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
 #house-setup input{width:100%;font-size:16px}
 @media(min-width:601px) and (max-width:959px){#view-home{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:960px){#view-home{grid-template-columns:repeat(4,minmax(0,1fr))}.home .card{padding-inline:18px}.home .cd{font-size:14px}}
+
+#app.show-house:not([hidden]){display:block;max-width:none;padding:0;height:100vh;height:100dvh}
+#app.show-house>header,#app.show-house>#nav,#view-house[hidden]{display:none}
+#view-house{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;background:var(--surface)}
+.house-bar,.house-title,.house-actions{display:flex;align-items:center;gap:12px}
+.house-bar{padding:6px max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
+.house-title{min-width:0;flex:1}.house-title strong{font:700 20px var(--font-display);white-space:nowrap}
+#house-sub{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.house-actions{gap:6px}
+.house-actions button,.house-bar>a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font:600 14px var(--font-body);color:var(--ink);background:var(--surface);text-decoration:none;cursor:pointer;white-space:nowrap}
+.house-bar>a{border:none;padding-left:0}
+#house-wide{background:#1b5749;color:white;border-color:#1b5749}
+#house-stage{min-height:0;min-width:0;position:relative;display:grid;place-items:center;background:var(--bg)}
+#house-stage iframe{position:absolute;inset:0;border:0;width:100%;height:100%;background:#fff}
+#house-stage p{padding:20px;text-align:center}
+#view-house.expanded .house-bar{position:absolute;right:8px;top:8px;z-index:2;padding:0;border:0}
+#view-house.expanded .house-bar>a,#view-house.expanded .house-title,#view-house.expanded #house-refresh{display:none}
+#view-house.expanded{grid-template-rows:minmax(0,1fr)}
+#view-house.expanded #house-wide{min-height:34px;box-shadow:0 2px 8px #0002}
+@media(max-width:680px){
+ .house-title{flex-direction:column;align-items:flex-start;gap:0}.house-title strong{font-size:17px}
+ .house-bar{gap:6px;padding:5px 8px}#house-sub{font-size:12px}
+ .house-actions button,.house-bar>a{font-size:13px;min-height:44px;padding:0 7px}
+ .house-bar>a{padding:0}
+}
+@media(max-width:410px){#house-refresh{display:none}}
 </style>
 </head>
 <body>
@@ -471,7 +497,7 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
     <a class="card c-ledger" href="#ledger"><span class="ct">축의금 장부</span><span class="cd">예식 당일 접수와 정산</span></a>
     <a class="card c-plan" href="#plan"><span class="ct">결혼 계획</span><span class="cd">준비 체크리스트 · 예산과 지출</span><span class="cs" id="home-plan"></span></a>
     <a class="card c-trip" href="#honeymoon"><span class="ct">신혼여행</span><span class="cd">일정, 숙소, 예약과 경비</span><span class="cs" id="home-trip"></span></a>
-    <a class="card c-house" id="house-card" hidden target="_blank" rel="noopener noreferrer"><span class="ct">신혼집</span><span class="cd" id="house-name"></span><span class="cs">3D 옵션 비교 ↗</span></a>
+    <a class="card c-house" id="house-card" hidden href="#house"><span class="ct">신혼집</span><span class="cd" id="house-name"></span><span class="cs">3D 옵션 비교 →</span></a>
     <form class="card c-house" id="house-setup" hidden>
       <span class="ct">신혼집</span>
       <input aria-label="단지명과 평형" placeholder="단지명과 평형" maxlength="60" required>
@@ -480,6 +506,17 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
     </form>
   </div>
 
+  <section id="view-house" hidden aria-label="신혼집">
+    <div class="house-bar">
+      <a href="#">← 처음으로</a>
+      <div class="house-title"><strong>신혼집</strong><span id="house-sub"></span></div>
+      <div class="house-actions">
+        <button type="button" id="house-refresh" title="처음 3D 화면을 다시 불러옵니다">다시 열기</button>
+        <button type="button" id="house-wide" aria-pressed="false">화면 확대</button>
+      </div>
+    </div>
+    <div id="house-stage"><p role="status">신혼집 정보를 불러오고 있습니다.</p></div>
+  </section>
   <div class="cols" id="view-ledger">
     <div class="mobile-jump"><button type="button" class="btn" id="jump-form">접수 입력 ↓</button><button type="button" class="btn" id="jump-list">합계와 명부 보기 ↓</button></div>
     <form class="panel entry" id="form" autocomplete="off">
@@ -1131,7 +1168,7 @@ window.FIREBASE_CONFIG = {
   // ---------- 프로젝트: 결혼 계획 · 신혼여행 ----------
   let isFull = false, view = "ledger", projOn = false;
   const projSubs = [];
-  const VIEWS = {admin:"관리자",home: "예원해정 결혼준비", ledger: "축의금 접수 장부", plan: "결혼 계획", honeymoon: "신혼여행"};
+  const VIEWS = {house:"신혼집",admin:"관리자",home: "예원해정 결혼준비", ledger: "축의금 접수 장부", plan: "결혼 계획", honeymoon: "신혼여행"};
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const cmp = (a, b) => (a > b ? 1 : a < b ? -1 : 0);
   const num = v => Math.max(0, Number(v) || 0);
@@ -1411,12 +1448,38 @@ window.FIREBASE_CONFIG = {
   }
   const houseForm=$("house-setup"),houseCard=$("house-card");
   const houseValid=url=>/^https:\/\/aptoption\.com\/apartments\/[a-z0-9-]+\/[a-z0-9-]+\/?$/i.test(url);
+  const houseView=$("view-house"),houseStage=$("house-stage");
+  function expandHouse(on){
+    houseView.classList.toggle("expanded",on);
+    $("house-wide").textContent=on?"축소":"화면 확대";
+    $("house-wide").setAttribute("aria-pressed",String(on));
+  }
+  $("house-wide").onclick=()=>expandHouse(!houseView.classList.contains("expanded"));
+  $("house-refresh").onclick=()=>{houseStage.replaceChildren();drawHouse()};
   function drawHouse(){
     const h=settings.houseLink,ready=isFull&&h&&houseValid(h.url)&&typeof h.name==="string";
     houseForm.hidden=!isAdmin||!isFull||!!ready;
     houseCard.hidden=!ready;
-    if(ready){houseCard.href=h.url;$("house-name").textContent=h.name}
-    else{houseCard.removeAttribute("href");$("house-name").textContent=""}
+    $("house-name").textContent=ready?h.name:"";
+    const active=isFull&&view==="house";
+    $("app").classList.toggle("show-house",active);
+    houseView.hidden=!active;
+    $("house-sub").textContent=active&&ready?h.name:"";
+    if(!active||!ready){
+      expandHouse(false);
+      houseStage.replaceChildren();
+      if(active)houseStage.append(el("p",null,"신혼집 정보를 불러오는 중입니다. 연결되지 않으면 처음으로 돌아가 설정을 확인해 주세요."));
+      return;
+    }
+    const current=houseStage.querySelector("iframe");
+    if(current&&current.getAttribute("src")===h.url)return;
+    const frame=document.createElement("iframe");
+    frame.title=h.name+" 3D 옵션 비교 | 아파트옵션";
+    frame.referrerPolicy="no-referrer";
+    frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-downloads allow-pointer-lock");
+    frame.allow="fullscreen";
+    frame.src=h.url;
+    houseStage.replaceChildren(frame);
   }
   houseForm.onsubmit=async e=>{
     e.preventDefault();if(!isAdmin||!isFull)return;
@@ -1975,7 +2038,7 @@ window.FIREBASE_CONFIG = {
     if (isFull) startProjects(); else stopProjects();
     route();
   }
-  // 사이트에 들어오면 항상 첫 화면(큰 탭 3개)부터 보여 준다.
+  // 사이트에 들어오면 항상 첫 화면부터 보여 준다.
   addEventListener("hashchange", route);
 
   renderAll();
