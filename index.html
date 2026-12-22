@@ -353,6 +353,76 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
 .flr-hit{padding:7px 0;border-bottom:1px solid #dae4eb;display:flex;justify-content:space-between;gap:6px}
 .flr-box button{padding:6px 10px;font-size:13px}
 .flr-box+.ev-links{margin-top:0}
+
+.mobile-jump,.mobile-thanks{display:none}
+@media(max-width:800px){
+ #app{gap:12px;padding:12px 12px calc(32px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+ #app header{gap:4px 8px;align-items:center}
+ #view-title{font-size:23px}
+ #app .userbar{flex:1 1 auto;gap:7px}
+ #who{max-width:36vw}
+ #app .panel,.cols>*,.view>*,.row2>*,.seg>*,.tile,.mform>*,.urow>*{min-width:0}
+ #app .panel{padding:13px}
+ #app .home,.right,.cols,#view-honeymoon{gap:12px}
+ .home .card{min-height:0;padding:17px;gap:6px;border-top-width:4px}
+ .home .ct{font-size:23px}.home .cd,.home .cs{font-size:14px}
+ #nav{gap:5px}#nav #go-home{padding:10px 0;min-height:42px}
+ #nav button,#nav #trip-nav button,.travel-choices button{min-height:44px;font-size:14px;line-height:1.3;border-radius:11px}
+ #nav .planbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app input:not([type=radio]):not([type=checkbox]):not([type=file]),#app select,#app textarea,.gate input{font-size:16px;min-height:44px;max-width:100%}
+ #app .btn,#app .rowbtns button,#app .seg label,#app .stepper button,#app summary,.guide-links a,.flr-row a,.ev-links a,.flr-row button{min-height:44px}
+ #app .btn{white-space:normal;line-height:1.35;padding:9px 11px}
+ #app .stepper button{width:44px}
+ #app summary{line-height:1.5;padding-block:11px}
+ #app .rowbtns{flex-wrap:wrap;gap:6px}
+ #app .rowbtns button{min-width:44px;padding:7px 10px}
+ .mrow input[type=checkbox]{width:23px;height:23px}
+ .mobile-jump{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .mobile-jump button{flex:1;font-weight:600}
+ #app .sum{gap:8px}.tile{padding:11px}.tile .v{font-size:clamp(15px,4.4vw,21px)}.tile.total .v{font-size:25px}
+ .tools{min-width:0;flex:1 1 100%;justify-content:flex-start}.tools input[type=search]{max-width:none;flex-basis:100%}
+ .sheet .wrap{max-width:100%;padding:0;overscroll-behavior-x:contain}
+ .sheet td{min-width:88px}
+ .urow,.strip .imp{flex-wrap:wrap}
+ #travel-body .flr-box{background:var(--bg);padding:11px;gap:5px}
+ .flr-box input[type=search]{color:#17283b}
+ .flr-row a,.ev-links a,.guide-links a{display:inline-flex;align-items:center;justify-content:center}
+ .flr-row,.ev-links{gap:5px 12px}
+ .ev-links a:first-child{flex-basis:100%;font-weight:600}
+ .ev-links{justify-content:space-evenly}
+ .flr-box label{min-height:44px;margin:0}
+ .flr-hit{min-height:44px;align-items:center}.flr-hit a{flex:none;padding:7px 0}
+ .trip-stop,.stay-info,.ev-content{overflow-wrap:anywhere}
+ .travel-choices button{flex:1 0 28%}
+}
+@media(max-width:600px){
+ #app .home,.admin-tools{grid-template-columns:minmax(0,1fr)}
+ #app .entry{gap:11px}.row2{gap:8px}
+ #view-ledger .scroll table,#rows{display:block;min-width:0;width:100%}
+ #view-ledger thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .mobile-thanks{display:inline} #rows tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px 9px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+ #rows td{display:block;padding:0;border:0;min-width:0;overflow-wrap:anywhere}
+ #rows td:nth-child(4){grid-area:1/3;font-weight:600;font-size:16px}
+ #rows td:nth-child(3){grid-area:2/1/3/3;color:var(--muted)}
+ #rows td:nth-child(5){grid-area:2/3}
+ #rows td:nth-child(5):before{content:"식권 "}
+ #rows td:nth-child(6){grid-area:3/1/4/4}
+ #rows td:nth-child(6):before{content:"결제 방법  ";color:var(--muted)}
+ #rows td:nth-child(7){grid-area:4/1/5/3}
+ #rows td:nth-child(8){grid-area:4/3}
+ #rows td label{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+ #rows input[type=checkbox]{width:22px;height:22px;margin:0}
+ #rows .rowbtns{max-width:144px}
+ #app #travel-body{padding:10px}
+ .ev-content{padding:11px}.ev-specs{padding-inline:0}.ev-specs span{font-size:11px}
+ .trip-line{grid-template-columns:63px minmax(0,1fr)}
+ .trip-stop{padding-left:12px}
+}
+@media(max-width:370px){
+ #app{padding-inline:8px}.mform{grid-template-columns:minmax(0,1fr)}
+ #nav #trip-nav button{font-size:13px}
+ #app .userbar{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -399,6 +469,7 @@ td input[type=checkbox]{width:17px;height:17px;accent-color:var(--ok)}
   </div>
 
   <div class="cols" id="view-ledger">
+    <div class="mobile-jump"><button type="button" class="btn" id="jump-form">접수 입력 ↓</button><button type="button" class="btn" id="jump-list">합계와 명부 보기 ↓</button></div>
     <form class="panel entry" id="form" autocomplete="off">
       <div class="entry-head">
         <h2 id="form-title">새 접수</h2>
@@ -694,7 +765,7 @@ window.FIREBASE_CONFIG = {
     c.tk = td("num"); c.method = td();
     c.chk = document.createElement("input"); c.chk.type = "checkbox";
     c.chk.addEventListener("change", () => setThanked(id, c.chk.checked, c.chk));
-    td().append(c.chk);
+    const thanks=document.createElement("label");const labelText=document.createElement("span");labelText.className="mobile-thanks";labelText.textContent="답례";thanks.append(c.chk,labelText);td().append(thanks);
     c.btns = document.createElement("div"); c.btns.className = "rowbtns"; td().append(c.btns);
     tr._c = c; tr._armed = null;
     return tr;
@@ -1893,5 +1964,9 @@ window.FIREBASE_CONFIG = {
 })();
 </script>
 
+<script>
+document.getElementById("jump-form").onclick=()=>document.getElementById("form").scrollIntoView();
+document.getElementById("jump-list").onclick=()=>document.querySelector("#view-ledger .sum").scrollIntoView();
+</script>
 </body>
 </html>
