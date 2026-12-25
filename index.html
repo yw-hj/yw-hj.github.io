@@ -618,7 +618,7 @@ button.cb-annual-grid:hover,button.cb-annual-grid:focus-visible{background:var(-
 .wc-count{font-size:14px;font-weight:700;white-space:nowrap;min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
 .wc-finished .wc-count{color:var(--ok)}
 .wc-item,.wc-box>div:not(:empty){margin:0 16px;border-top:1px solid var(--line);padding:10px 0;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
-.wc-item input:checked+span{color:var(--muted);text-decoration:line-through}
+.wc-item input:checked+span{color:var(--muted)}
 @media(max-width:780px){
  .wc-box summary{padding:12px;gap:8px}
  .wc-desc small,.wc-desc b{flex-basis:100%;margin:0}
@@ -686,6 +686,84 @@ button.cb-annual-grid:hover,button.cb-annual-grid:focus-visible{background:var(-
  #view-invitation .inv-actions input[type=search]{flex-basis:100%}
  #view-invitation .inv-actions select{flex:1;min-width:0;width:0}
 }
+
+/* Budget detail columns */
+#m-planBudget .mlist{--expense-cols:minmax(0,1.35fr) minmax(110px,.86fr) minmax(156px,1.13fr) minmax(110px,.85fr) minmax(0,1.25fr) 180px}
+#m-planBudget .expense-head,#m-planBudget .mrow{display:grid;grid-template-columns:var(--expense-cols);align-items:stretch;gap:0;padding:0;border:1px solid var(--line);border-top:0;font-variant-numeric:tabular-nums}
+#m-planBudget .expense-head{background:var(--bg);font-size:13px;font-weight:600;text-align:center}
+#m-planBudget .expense-head span{padding:9px 6px}
+#m-planBudget .expense-head span+span,#m-planBudget .mrow>div+div{border-left:1px solid var(--line)}
+#m-planBudget .mrow>div{padding:14px 11px;min-width:0;overflow-wrap:anywhere}
+#m-planBudget .mrow .rowbtns{grid-column:auto;align-items:center;justify-content:center;padding-inline:6px;flex-wrap:wrap}
+#m-planBudget .mrow .rowbtns .free-choice{margin:0 4px 0 0;gap:5px}
+#m-planBudget .rowbtns input{margin:0}
+#m-planBudget .expense-cell{display:flex;flex-direction:column;justify-content:center;gap:4px;line-height:1.5;font-size:14px;white-space:pre-line}
+#m-planBudget .expense-cell b{font-size:15px;font-weight:650}
+#m-planBudget .expense-cell small{font-size:13px}
+#m-planBudget .expense-cell .missing{font-size:13px;font-weight:400;color:var(--muted)}
+#m-planBudget .exp-paid,#m-planBudget .exp-plan,#m-planBudget .exp-left{text-align:right}
+#m-planBudget .exp-paid b:not(.missing){color:var(--groom);font-size:16px}
+#m-planBudget .exp-left b.outstanding{color:var(--warn)}
+#m-planBudget .exp-paid b.gifted{color:var(--ok)}
+#m-planBudget .exp-note{word-break:keep-all}
+#m-planBudget .exp-title{display:none}
+#m-planBudget .mrow .mbody{align-self:center}
+#m-planBudget .mrow:hover{background:color-mix(in srgb,var(--groom-soft) 23%,var(--surface))}
+#m-planBudget textarea,.wed-dialog textarea,.wed-dialog input,.wed-dialog select{display:block;width:100%;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:8px;color:var(--ink);padding:10px;font:inherit;resize:vertical}
+@media(max-width:950px){
+ #m-planBudget .expense-head{display:none}
+ #m-planBudget .mrow{margin-top:10px;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:11px;overflow:hidden}
+ #m-planBudget .mrow>div{padding:11px 13px}
+ #m-planBudget .mrow>div+div{border-left:none;border-top:1px solid var(--line)}
+ #m-planBudget .mrow .mbody{grid-column:1/-1;background:var(--bg)}
+ #m-planBudget .mrow .exp-plan{grid-column:1;grid-row:2}
+ #m-planBudget .mrow .exp-left{grid-column:2;grid-row:2;border-left:1px solid var(--line)}
+ #m-planBudget .mrow .exp-paid,#m-planBudget .mrow .exp-note{grid-column:1/-1;text-align:left}
+ #m-planBudget .mrow .exp-plan,#m-planBudget .mrow .exp-left{text-align:left}
+ #m-planBudget .mrow .exp-paid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px}
+ #m-planBudget .exp-paid small{grid-column:1/-1}
+ #m-planBudget .exp-paid b{text-align:right}
+ #m-planBudget .mrow .rowbtns{grid-column:1/-1;justify-content:flex-end;padding:7px 12px}
+ #m-planBudget .mrow .rowbtns .free-choice{margin-right:auto}
+ #m-planBudget .exp-title{display:block;color:var(--muted);font-size:13px;font-weight:550}
+}
+
+.wed-dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-height:90dvh;width:min(480px,94vw);box-shadow:0 20px 60px #0003}
+.wed-dialog::backdrop{background:#101e3466}
+.wed-dialog form{display:grid;gap:14px}
+.wed-dialog label{display:grid;gap:7px;font-size:14px;font-weight:600}
+.wed-dialog :is(input,textarea){font-size:16px;font-weight:400}
+.wed-dialog h2,.wed-dialog p{margin:0}
+.wed-dialog .msg:empty{display:none}
+.wed-buttons{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.wed-buttons button:first-child{margin-right:auto}
+#wc-edit-heading{font-size:20px}
+.wc-line{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);margin:0 14px}
+.wc-line .wc-item{margin:0;flex:1;min-width:0;border:0}
+.wc-line .btn{font-size:13px;padding:7px 11px;min-height:38px}
+.wc-copy{display:grid;gap:3px;min-width:0}
+.wc-copy small{font-size:13px;color:var(--muted);white-space:pre-wrap}
+.wc-line input:checked+.wc-copy strong{text-decoration:line-through;color:var(--muted)}
+.wc-copy strong{font-weight:500}
+@media(max-width:500px){
+ .wed-dialog{padding:15px}
+ .wed-dialog .wed-buttons button{font-size:14px;padding-inline:10px}
+ .wc-line{margin:0 9px}
+}
+
+#home-tools:not([hidden]){display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px 18px;margin:6px 0}
+#home-tools #admin-home{margin:0;font-size:14px}
+#home-edit{font-size:14px;min-height:42px}
+#home-dialog{width:min(545px,95vw)}
+#home-dialog p{font-size:14px;word-break:keep-all}
+#home-list{display:grid;gap:7px}
+.home-edit-row{display:grid;grid-template-columns:23px minmax(0,1fr) 44px 44px;gap:7px;align-items:center}
+.home-edit-row .btn{font-size:19px;padding:0;min-height:44px}
+.home-edit-row .btn:disabled{opacity:.3;cursor:default}
+.home-position{font-size:14px;text-align:center;color:var(--muted)}
+.home .ct,#view-title{word-break:keep-all;overflow-wrap:anywhere}
+.home .card{min-width:0}
+@media(max-width:440px){.home-edit-row{grid-template-columns:17px minmax(0,1fr) 42px 42px;gap:5px}}
 </style>
 </head>
 <body>
@@ -725,7 +803,20 @@ button.cb-annual-grid:hover,button.cb-annual-grid:focus-visible{background:var(-
     <p role="status" id="member-msg"></p><div class="ulist" id="users"></div>
   </section>
   <div class="banner" id="banner" hidden></div>
-  <a href="#admin" id="admin-home" hidden>회원 및 권한 관리 →</a>
+  <div id="home-tools" hidden>
+    <button class="btn" type="button" id="home-edit">홈 편집</button>
+    <a href="#admin" id="admin-home" hidden>회원 및 권한 관리 →</a>
+  </div>
+  <dialog class="wed-dialog" id="home-dialog" aria-labelledby="home-dialog-title">
+    <form id="home-layout">
+      <h2 id="home-dialog-title">홈 편집</h2>
+      <label>첫 화면 제목<input id="home-heading" type="text" maxlength="30" required></label>
+      <p>카드 이름을 입력하고 화살표로 순서를 바꾸세요. 회원에게는 권한이 있는 카드만 표시됩니다.</p>
+      <div id="home-list"></div>
+      <p id="home-error" class="msg err" role="alert"></p>
+      <div class="wed-buttons"><button id="home-reset" class="btn" type="button">기본값 복원</button><button id="home-cancel" class="btn" type="button">취소</button><button id="home-save" class="btn primary" type="submit">저장</button></div>
+    </form>
+  </dialog>
   <div class="home" id="view-home" hidden>
     <a class="card c-ledger" href="#ledger"><span class="ct">축의금 장부</span><span class="cd">예식 당일 접수와 정산</span></a>
     <a class="card c-plan" href="#plan"><span class="ct">결혼 계획</span><span class="cd">준비 체크리스트 · 예산과 지출</span><span class="cs" id="home-plan"></span></a>
@@ -1438,7 +1529,7 @@ window.FIREBASE_CONFIG = {
     if (unsubUsers){ unsubUsers(); unsubUsers = null; }
     clearTimeout(pendTimer); pendTimer = null;
     gifts = []; loaded = false; col = null; editingId = null; armedId = null;
-    cashUI(false);invitationUI(false);grants=[];accessVersion++;$("q").value="";$("form").reset();msg("");gsMsg("");$("view-ledger").hidden=true;$("view-plan").hidden=true;$("view-honeymoon").hidden=true;
+    homeEditor.reset();cashUI(false);invitationUI(false);grants=[];accessVersion++;$("q").value="";$("form").reset();msg("");gsMsg("");$("view-ledger").hidden=true;$("view-plan").hidden=true;$("view-honeymoon").hidden=true;
     $("budget-import").hidden=true;$("budget-url").value="";$("budget-url").oninput();$("admin-home").hidden=true; $("users").replaceChildren(); $("member-msg").textContent=""; $("member-search").value=""; $("member-filter").value=""; stopProjects(); $("nav").hidden = true; $("view-home").hidden = true; $("admin").hidden = true; banner(""); renderAll();
   }
 
@@ -1512,7 +1603,7 @@ window.FIREBASE_CONFIG = {
                 const before=await tx.get(ref);
                 if(!before.exists||before.data().approved!==u.approved||permissions(before.data()).join()!==granted.join())throw Error("changed");
                 if(cancel&&!ok)tx.delete(ref);
-                else tx.update(ref,{approved:!cancel,full:keys.length===KEYS.length,access:keys});
+                else tx.update(ref,{approved:!cancel,full:keys.length===KEYS.length,access:keys,homeLayout:cancel?null:homeEditor.forKeys(keys)});
               });
               $("member-msg").textContent=account+" 변경 사항을 저장했습니다.";
             }catch(e){$("member-msg").textContent=e.message==="changed"?"다른 곳에서 회원 정보가 변경되었습니다. 다시 확인하세요.":"저장하지 못했습니다. 권한과 연결을 확인해 주세요."}
@@ -1569,9 +1660,9 @@ window.FIREBASE_CONFIG = {
     unsubMe=ref.onSnapshot({includeMetadataChanges:true},snap=>{
       if(me!==user||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
       const next=isAdmin?[...KEYS]:permissions(snap.data());
-      if(next.length&&next.join()===grants.join()&&!app.hidden)return;
+      if(next.length&&next.join()===grants.join()&&!app.hidden){homeEditor.apply(snap.data()?.homeLayout);return}
       leave();
-      if(next.length){grants=next;enter();applyAccess()}
+      if(next.length){grants=next;homeEditor.apply(snap.data()?.homeLayout);enter();applyAccess()}
       else showGate(label+" 님, 관리자가 메뉴 권한을 승인하면 자동으로 열립니다.",{signout:true});
     },()=>{if(me!==user)return;leave();showGate("승인 상태를 확인하지 못했습니다. 연결 후 다시 시도하세요.",{signout:true})});
 
@@ -1817,6 +1908,49 @@ window.FIREBASE_CONFIG = {
     const blocks=el("div","wc-stages"),blank=el("p","empty","모든 준비를 완료했어요.");
     list.before(blocks,blank);list.hidden=blank.hidden=true;
     const doc=ref.doc(checklistDoc);
+    const modal=el("dialog","wed-dialog"),editForm=el("form"),editHeading=el("h2",null,"준비 일정 수정");
+    editHeading.id="wc-edit-heading";modal.setAttribute("aria-labelledby",editHeading.id);
+    const titleInput=el("input"),memoInput=el("textarea"),msg=el("p","msg err"),group=el("div","wed-buttons");
+    const titleLabel=el("label",null,"할 일"),memoLabel=el("label",null,"메모");
+    titleInput.type="text";titleInput.maxLength=200;titleInput.required=true;memoInput.maxLength=800;memoInput.rows=4;
+    titleLabel.append(titleInput);memoLabel.append(memoInput);
+    const restore=el("button","btn","기본 문구로"),cancelEdit=el("button","btn","취소"),submit=el("button","btn primary","수정 저장");
+    restore.type=cancelEdit.type="button";submit.type="submit";msg.setAttribute("role","alert");
+    group.append(restore,cancelEdit,submit);editForm.append(editHeading,titleLabel,memoLabel,msg,group);
+    modal.append(editForm);editor.before(modal);
+    let changes={},editing=null;
+    const readChange=(source,id,name)=>({title:source?.[id]?.title||name,memo:source?.[id]?.memo||""});
+    function openDefault(id,name){
+      const prev=readChange(changes,id,name);
+      editing={id,name,prev};
+      titleInput.value=prev.title;memoInput.value=prev.memo;msg.textContent="";
+      modal.showModal();titleInput.focus();
+    }
+    restore.onclick=()=>{titleInput.value=editing.name;titleInput.focus()};
+    cancelEdit.onclick=()=>modal.close();
+    modal.onclose=()=>{editing=null;editForm.reset()};
+    editForm.onsubmit=async e=>{
+      e.preventDefault();
+      if(!editing||!can("plan")||submit.disabled)return;
+      const {id,name,prev}=editing,version=accessVersion;
+      const title=titleInput.value.trim(),memo=memoInput.value.trim();
+      if(!title){msg.textContent="할 일을 입력해 주세요.";titleInput.focus();return}
+      if(title===prev.title&&memo===prev.memo){modal.close();return}
+      submit.disabled=true;msg.textContent="";
+      try{
+        await fdb.runTransaction(async tx=>{
+          const snap=await tx.get(doc);
+          if(version!==accessVersion||!can("plan"))throw Error("access");
+          const latest=readChange(snap.data()?.edits,id,name);
+          if(latest.title!==prev.title||latest.memo!==prev.memo)throw Error("changed");
+          const patch=title===name&&!memo?firebase.firestore.FieldValue.delete():{title,memo};
+          if(snap.exists)tx.update(doc,{["edits."+id]:patch});
+          else tx.set(doc,{kind:"periodChecklist",edits:{[id]:{title,memo}}});
+        });
+        if(modal.open&&editing?.id===id)modal.close();
+      }catch(err){msg.textContent=err.message==="changed"?"다른 곳에서 수정했습니다. 닫고 다시 열어 주세요.":"저장하지 못했습니다. 연결과 권한을 확인해 주세요."}
+      finally{submit.disabled=false}
+    };
     const stages=[...weddingStages,[null,"직접 추가","일정 미정",{}]].map(([min,period,title,tasks])=>{
       const box=el("details","wc-box"),head=el("summary"),desc=el("div","wc-desc");
       const stamp=el("strong",null,period),now=el("span","wc-now","현재"),dates=el("small"),count=el("span","wc-count");
@@ -1825,7 +1959,9 @@ window.FIREBASE_CONFIG = {
       const custom=el("div");
       box.append(custom);
       const defaults=Object.entries(tasks).map(([id,name])=>{
-        const line=el("label","wc-item"),input=el("input");
+        const line=el("section","wc-line"),label=el("label","wc-item"),input=el("input");
+        const copy=el("span","wc-copy"),text=el("strong",null,name),memo=el("small"),editBtn=el("button","btn","수정");
+        editBtn.type="button";editBtn.onclick=()=>openDefault(id,name);
         input.type="checkbox";
         input.onchange=()=>{
           if(!can("plan")){input.checked=!input.checked;return}
@@ -1835,8 +1971,8 @@ window.FIREBASE_CONFIG = {
             say("체크 상태를 저장하지 못했습니다. 연결과 권한을 확인해 주세요.","err");
           });
         };
-        line.append(input,el("span",null,name));box.append(line);
-        return {id,line,input};
+        copy.append(text,memo);label.append(input,copy);line.append(label,editBtn);box.append(line);
+        return {id,name,line,input,text,memo,editBtn};
       });
       blocks.append(box);
       return {box,head,now,dates,count,defaults,custom,rows:[]};
@@ -1862,7 +1998,10 @@ window.FIREBASE_CONFIG = {
         if(key!==lastKey)g.box.open=dated?here:i===0||i===weddingStages.length;
         const n=g.defaults.length+g.rows.length;
         let finished=0;
-        for(const {id,input,line} of g.defaults){
+        for(const {id,name,input,line,text,memo,editBtn} of g.defaults){
+          const detail=readChange(changes,id,name);
+          text.textContent=detail.title;memo.textContent=detail.memo;memo.hidden=!detail.memo;
+          editBtn.setAttribute("aria-label",detail.title+" 수정");
           input.checked=states[id]===true;
           if(input.checked)finished++;
           line.hidden=todo.checked&&input.checked;
@@ -1894,8 +2033,8 @@ window.FIREBASE_CONFIG = {
     todo.onchange=update;
     jump.onclick=()=>reveal(current);
     return {
-      render(rows,checked){
-        states=checked||{};loaded=true;
+      render(rows,checked,edits){
+        states=checked||{};changes=edits||{};loaded=true;
         const nodes=Array.from(list.children);
         stages.forEach(g=>{g.custom.replaceChildren();g.rows=[]});
         rows.forEach((row,i)=>{
@@ -1909,6 +2048,41 @@ window.FIREBASE_CONFIG = {
     };
   }
 
+  const expenseColumns=["지출 항목","예상금액","결제 날짜 및 금액","잔금","비고","관리"];
+  function expenseInfo(r){
+    let memo=String(r.memo||"").trim();
+    const dates=r.date?[String(r.date)]:[];
+    // Older imports kept non-ISO dates and multiple payment dates at the end of the memo.
+    const tail=memo.match(/(?:^|\n)지출일[ \t]+([\d./\s-]+)$/);
+    if(tail&&/^\d/.test(tail[1])){
+      dates.push(...tail[1].split(/\s+/).filter(Boolean));
+      memo=memo.slice(0,tail.index).trim();
+    }
+    return {dates:[...new Set(dates)],memo};
+  }
+  function expenseCells(row,r,body){
+    const free=r.free===true,info=expenseInfo(r);
+    const cell=(cls,i)=>{
+      const div=el("div","expense-cell "+cls);
+      div.append(el("span","exp-title",expenseColumns[i]));
+      return div;
+    };
+    const amount=(value,empty="미입력")=>value==null||value===""?el("b","missing",empty):el("b",null,krw(value));
+    const plan=cell("exp-plan",1),paid=cell("exp-paid",2),left=cell("exp-left",3),note=cell("exp-note",4);
+    plan.append(amount(free?0:r.plan));
+    paid.append(free?el("b","gifted","무료 0원"):amount(r.actual));
+    if(!free){
+      paid.append(el("small",info.dates.length?"":"missing",info.dates.join("\n")||"날짜 미입력"));
+      for(const [k,title] of [["bride","신부"],["groom","신랑"],["couple","커플통장"]]){
+        if(num(r[k]))paid.append(el("small",null,title+" "+krw(r[k])));
+      }
+    }
+    const due=amount(free?0:r.remain);
+    if(!free&&num(r.remain)>0)due.className="outstanding";
+    left.append(due);
+    note.append(el("span",info.memo?"":"missing",info.memo||"—"));
+    row.append(body,plan,paid,left,note);
+  }
   const paidBudget=rows=>rows.filter(r=>r.free!==true);
   function makeModule(m){
     const host = $("m-" + m.key); host.textContent = "";
@@ -1923,7 +2097,9 @@ window.FIREBASE_CONFIG = {
       lab.htmlFor = id;
       let inp;
       if (f.t === "select"){ inp = document.createElement("select"); f.o.forEach(o => inp.add(new Option(o || "(없음)", o))); }
-      else {
+      else if(m.key==="planBudget"&&["memo","detail"].includes(f.k)){
+        inp=el("textarea");inp.rows=2;inp.maxLength=2000;
+      }else {
         inp = document.createElement("input"); inp.type = f.t;
         if (f.t === "number"){ inp.min = "0"; inp.step = "any"; inp.inputMode = "decimal"; inp.placeholder = "0"; }
         if (f.t === "text") inp.maxLength = 200;
@@ -2045,6 +2221,11 @@ window.FIREBASE_CONFIG = {
             const gh = el("div", "mgroup"); gh.append(el("span", null, g));
             if (m.groupSum) gh.append(el("span", null, m.groupSum(visibleRows.filter(x => m.group(x) === g))));
             list.append(gh);
+            if(budget){
+              const header=el("div","expense-head");
+              for(const title of expenseColumns)header.append(el("span",null,title));
+              list.append(header);
+            }
           }
         }
         const row = el("div", "mrow" + (m.check && isOn(r) ? " done" : ""));
@@ -2057,19 +2238,13 @@ window.FIREBASE_CONFIG = {
         const body = el("div", "mbody");
         body.append(el("div","nm",String((budget?r.item:m.main(r))||"")));
         if(budget&&r.detail)body.append(el("div","detail",r.detail));
-        const subs = m.sub(r).filter(Boolean).map(String);
-        if(budget){
-          const meta=el("div","pay-meta");
-          for(const [key,label] of [["plan","예상"],["remain","잔금"],["bride","신부"],["groom","신랑"],["couple","커플통장"]]){
-            if(r.free!==true&&num(r[key]))meta.append(el("span","tag-"+key,label+" "+krw(r[key])));
-          }
-          if(isDate(r.date))meta.append(el("span",null,fmtDate(r.date)));
-          if(meta.childElementCount)body.append(meta);
-          if(r.memo)body.append(el("div","memo",r.memo));
-        }else if (subs.length) body.append(el("div", "memo", subs.join(" · ")));
-        row.append(body);
-        if(budget&&r.free===true)row.append(el("div","num is-free","무료 0원"));
-        else if (m.right) row.append(el("div", "num", budget && (r.actual==null||r.actual==="")?"미입력":m.right(r)));
+        if(budget)expenseCells(row,r,body);
+        else{
+          const subs=m.sub(r).filter(Boolean).map(String);
+          if(subs.length)body.append(el("div","memo",subs.join(" / ")));
+          row.append(body);
+          if(m.right)row.append(el("div","num",m.right(r)));
+        }
         const b = el("div", "rowbtns");
         const mk = (label, fn, cls) => { const x = el("button", cls || null, label); x.type = "button"; x.addEventListener("click", fn); b.append(x); };
         if (st.armed === r.id){
@@ -2110,7 +2285,7 @@ window.FIREBASE_CONFIG = {
       empty.hidden = !!timeline || visibleRows.length > 0;
       empty.textContent = budget&&freeOnly.checked?"무료로 표시한 항목이 없습니다.":m.emptyText;
       if(timeline){
-        timeline.render(rows,st.checked);
+        timeline.render(rows,st.checked,st.edits);
         if(st.showDue!=null){timeline.showDate(st.showDue);delete st.showDue}
       }
     }
@@ -2118,6 +2293,7 @@ window.FIREBASE_CONFIG = {
       if(timeline){
         const state=snap.docs.find(d=>d.id===checklistDoc);
         st.checked=state?state.data().checked:{};
+        st.edits=state?state.data().edits:{};
         st.ready=true;
       }
       st.rows = snap.docs.map(d => ({...d.data(), id: d.id})).filter(m.filter || (() => true)); draw();
@@ -3231,6 +3407,103 @@ window.FIREBASE_CONFIG = {
     return toggle
   })();
 
+  const homeEditor=(()=>{
+    const area=$("view-home"),modal=$("home-dialog"),form=$("home-layout"),list=$("home-list");
+    const title=$("home-heading"),notice=$("home-error"),save=$("home-save");
+    const cards=Array.from(area.querySelectorAll("a.card"),a=>({a,key:a.hash.slice(1),text:a.querySelector(".ct").textContent}));
+    const basic=()=>({title:VIEWS.home,items:cards.map(({key,text})=>({key,text}))});
+    let current=basic(),original="";
+    const legal=(v,fallback)=>typeof v==="string"&&v.trim()?v.trim().slice(0,30):fallback;
+    function normalize(raw){
+      const fresh=basic(),items=[];
+      if(Array.isArray(raw?.items))for(const r of raw.items){
+        const base=fresh.items.find(x=>x.key===r?.key);
+        if(base&&!items.some(x=>x.key===base.key))items.push({key:base.key,text:legal(r.text,base.text)});
+      }
+      for(const x of fresh.items)if(!items.some(t=>t.key===x.key))items.push(x);
+      return {title:legal(raw?.title,fresh.title),items};
+    }
+    function apply(raw){
+      current=normalize(raw);
+      for(const item of current.items){
+        const card=cards.find(x=>x.key===item.key).a;
+        card.querySelector(".ct").textContent=item.text;
+        area.append(card);
+        if(item.key==="house"){
+          $("house-setup").querySelector(".ct").textContent=item.text;
+          area.append($("house-setup"));
+        }
+      }
+      if(view==="home")$("view-title").textContent=current.title;
+    }
+    function limit(layout,keys){
+      return {title:layout.title,items:layout.items.filter(({key})=>
+        key==="ledger"?SIDES.some(s=>keys.includes(s)):keys.includes(["invitation","guests"].includes(key)?"plan":key)
+      )};
+    }
+    function positions(){
+      Array.from(list.children).forEach((row,i)=>{
+        row.querySelector(".home-position").textContent=i+1;
+        row.querySelector(".home-up").disabled=i===0;
+        row.querySelector(".home-down").disabled=i===list.children.length-1;
+      });
+    }
+    function fill(layout){
+      title.value=layout.title;notice.textContent="";list.replaceChildren();
+      for(const item of layout.items){
+        const row=el("div","home-edit-row"),idx=el("span","home-position"),input=el("input");
+        const base=cards.find(x=>x.key===item.key).text;
+        row.dataset.key=item.key;input.value=item.text;input.required=true;input.maxLength=30;input.setAttribute("aria-label",base+" 카드 이름");
+        const up=el("button","btn home-up","↑"),down=el("button","btn home-down","↓");
+        up.type=down.type="button";
+        up.setAttribute("aria-label",base+" 앞으로 이동");down.setAttribute("aria-label",base+" 뒤로 이동");
+        function move(dir){
+          const neighbor=dir<0?row.previousElementSibling:row.nextElementSibling;
+          if(!neighbor)return;
+          if(dir<0)neighbor.before(row);else neighbor.after(row);
+          positions();
+          const target=dir<0?up:down;
+          (target.disabled?input:target).focus({preventScroll:true});row.scrollIntoView({block:"nearest"});
+        }
+        up.onclick=()=>move(-1);down.onclick=()=>move(1);
+        row.append(idx,input,up,down);list.append(row);
+      }
+      positions();
+    }
+    $("home-edit").onclick=()=>{
+      if(!isAdmin||view!=="home")return;
+      original=JSON.stringify(current);fill(current);modal.showModal();
+    };
+    $("home-reset").onclick=()=>fill(basic());
+    $("home-cancel").onclick=()=>modal.close();
+    modal.onclose=()=>{list.replaceChildren();title.value="";notice.textContent=""};
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(!isAdmin||!me||save.disabled||view!=="home")return;
+      const layout={title:title.value.trim(),items:Array.from(list.children,row=>({key:row.dataset.key,text:row.querySelector("input").value.trim()}))};
+      if(!layout.title||layout.items.some(i=>!i.text)){notice.textContent="첫 화면과 각 카드의 이름을 입력해 주세요.";return}
+      if(JSON.stringify(layout)===original){modal.close();return}
+      const uid=me.uid,version=accessVersion,users=fdb.collection("users");
+      save.disabled=true;notice.textContent="";
+      try{
+        const approved=await users.where("approved","==",true).get({source:"server"});
+        await fdb.runTransaction(async tx=>{
+          const own=users.doc(uid);
+          const [self,...others]=await Promise.all([own,...approved.docs.filter(r=>r.id!==uid).map(r=>r.ref)].map(ref=>tx.get(ref)));
+          if(!isAdmin||version!==accessVersion||uid!==me?.uid)throw Error("access");
+          if(JSON.stringify(normalize(self.data()?.homeLayout))!==original)throw Error("changed");
+          tx.update(own,{homeLayout:layout});
+          for(const member of others){
+            const keys=permissions(member.data());
+            if(keys.length)tx.update(member.ref,{homeLayout:limit(layout,keys)});
+          }
+        });
+        if(version===accessVersion){apply(layout);modal.close()}
+      }catch(err){notice.textContent=err.message==="changed"?"다른 곳에서 설정을 변경했습니다. 다시 열어 주세요.":"저장하지 못했습니다. 관리자 권한과 연결을 확인해 주세요."}
+      finally{save.disabled=false}
+    };
+    return {apply,forKeys:keys=>limit(current,keys),reset(){if(modal.open)modal.close();$("home-tools").hidden=true;apply(null)},heading:()=>current.title};
+  })();
   function route(){
     let v = location.hash.slice(1) || "home";
     const tIndex=["summary","honeymoon","stays","food","tickets","bookings","travelcost","packing","sheets","rental"].indexOf(v);
@@ -3249,7 +3522,8 @@ window.FIREBASE_CONFIG = {
     $("view-home").style.setProperty("--granted",String((n=>n>=6?3:Math.max(1,n))(Number(hasLedger())+KEYS.slice(2).filter(can).length+2*Number(can("plan")))));
     view = v;
     $("admin").hidden = !isAdmin || v !== "admin";
-    $("admin-home").hidden = !isAdmin || v !== "home";
+    $("home-tools").hidden=$("admin-home").hidden = !isAdmin || v !== "home";
+    if(v!=="home"&&$("home-dialog").open)$("home-dialog").close();
     $("go-home").hidden=false;
     $("tabs").hidden=v!=="ledger";
     document.querySelector(".planbar").hidden=v!=="plan";
@@ -3260,7 +3534,7 @@ window.FIREBASE_CONFIG = {
     $("view-ledger").hidden = v !== "ledger";
     $("view-plan").hidden = v !== "plan";
     $("view-honeymoon").hidden = v !== "honeymoon";
-    $("view-title").textContent = VIEWS[v];
+    $("view-title").textContent = v==="home"?homeEditor.heading():VIEWS[v];
     $("view-hint").hidden = v !== "ledger";
     $("nav").hidden = v === "home";
     [...$("nav").children].forEach(a => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
