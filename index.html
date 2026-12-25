@@ -133,7 +133,7 @@ button{font:inherit}
 #view-invitation dialog{max-width:min(480px,calc(100vw - 24px));width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 16px 60px #0004}
 #view-invitation dialog::backdrop{background:#0006}
 #view-invitation dialog form{display:grid;gap:12px}
-@media(max-width:650px){#view-invitation .inv-list{max-height:none;overflow:visible}#view-invitation table,#view-invitation tbody{display:block;min-width:0;width:100%;max-width:100%}#view-invitation thead{position:absolute;clip:rect(0 0 0 0);width:1px;height:1px;overflow:hidden}#view-invitation tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--line)}#view-invitation td{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 0;border:0;min-width:0!important}#view-invitation td::before{content:attr(data-label);font-size:12px;color:var(--muted);flex:none}#view-invitation td:nth-child(2){font-weight:600}#view-invitation td:last-child{justify-content:flex-end}#view-invitation td:last-child::before{display:none}}
+@media(max-width:650px){#view-invitation .inv-list{max-height:none;overflow:visible}#view-invitation table,#view-invitation tbody{display:block;min-width:0;width:100%;max-width:100%}#view-invitation thead{position:absolute;clip:rect(0 0 0 0);width:1px;height:1px;overflow:hidden}#view-invitation tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--line)}#view-invitation td{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 0;border:0;min-width:0!important}#view-invitation td::before{content:attr(data-label);font-size:12px;color:var(--muted);flex:none}#view-invitation td.inv-edit-cell{justify-content:flex-end}#view-invitation td.inv-edit-cell::before{display:none}}
 .home .ct{font-family:var(--font-display);font-size:30px;line-height:1.2}
 .home .cd{color:var(--muted)}
 .home .cs{margin-top:auto;font-weight:600;font-variant-numeric:tabular-nums}
@@ -677,11 +677,6 @@ button.cb-annual-grid:hover,button.cb-annual-grid:focus-visible{background:var(-
  #view-invitation.guest-page .tile:last-child{grid-column:1/-1}
  #view-invitation.guest-page tr{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;padding:14px 0}
  #view-invitation.guest-page td{font-size:13px;overflow-wrap:anywhere}
- #view-invitation.guest-page td:nth-child(2),#view-invitation.guest-page td:nth-child(4){grid-column:1/-1;font-size:15px}
- #view-invitation.guest-page td:nth-child(2){grid-row:1}
- #view-invitation.guest-page td:nth-child(3){grid-column:1/-1}
- #view-invitation.guest-page td:first-child{grid-row:2}
- #view-invitation.guest-page td:nth-child(5){grid-row:2;grid-column:2}
  #view-invitation.guest-page .inv-change{min-height:40px}
  #view-invitation .inv-actions input[type=search]{flex-basis:100%}
  #view-invitation .inv-actions select{flex:1;min-width:0;width:0}
@@ -776,6 +771,53 @@ button.cb-annual-grid:hover,button.cb-annual-grid:focus-visible{background:var(-
  #view-invitation .inv-options button{font-size:14px}
  #view-invitation .inv-options{gap:8px}
 }
+
+#view-invitation .inv-bulk{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:10px 0;margin-top:10px;border-top:1px solid var(--line);font-size:14px;background:var(--surface)}
+.inv-pick,.inv-delivered,.inv-bulk label,.inv-clear{display:inline-flex;align-items:center;gap:7px;cursor:pointer;min-height:40px;white-space:nowrap}
+#view-invitation input[type=checkbox]{margin:0;flex:none;cursor:pointer}
+#view-invitation .inv-delivered input{accent-color:var(--ok)}
+#view-invitation .inv-pick input,#inv-select-all{accent-color:var(--groom)}
+#view-invitation .inv-highlight td{background:var(--groom-soft)}
+#inv-selected{color:var(--groom);margin-right:auto}
+#inv-delete:not(:disabled),#inv-batch-save.remove{color:var(--bride)}
+#inv-bin[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+#view-invitation .inv-bulk button{padding:8px 12px;min-height:40px}
+#view-invitation .inv-bulk button:disabled{opacity:.53;cursor:default}
+#inv-batch-dialog p{font-size:14px;word-break:keep-all;overflow-wrap:anywhere;margin:0}
+#inv-batch-dialog #inv-batch-preview{background:var(--bg);padding:12px;border-radius:8px}
+#inv-date-box{display:grid;gap:12px}
+#inv-date-box label:not(.inv-clear){display:grid;gap:6px}
+#inv-date-box select,#inv-date-box input[type=date]{width:100%;min-width:0}
+#view-invitation .inv-name{font-weight:650;overflow-wrap:anywhere}
+#view-invitation .inv-rel{min-width:0;overflow-wrap:anywhere}
+#view-invitation .inv-delivered{font-size:13px}
+#view-invitation td.inv-index{min-width:70px}
+#view-invitation td.inv-status-cell{min-width:82px}
+#view-invitation .inv-edit-cell{white-space:nowrap}
+#view-invitation #inv-msg:empty{display:none}
+@media(min-width:651px){
+ #view-invitation .inv-list table{min-width:850px}
+ #view-invitation.guest-page .inv-list table{min-width:990px}
+ #view-invitation table td.inv-rel{min-width:80px}
+ #view-invitation table td.inv-name{min-width:96px;max-width:165px}
+ #view-invitation .inv-list table td{padding-block:7px}
+}
+@media(max-width:650px){
+ #view-invitation .inv-bulk{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:1.32fr 1fr 1fr;gap:5px;padding:6px 0;border-bottom:1px solid var(--line)}
+ #view-invitation .inv-bulk button{padding:6px 2px;font-size:13px}
+ #inv-selected{text-align:right;grid-column:2/-1;margin-right:0}
+ #inv-bin{grid-column:3}
+ #view-invitation .inv-list table tr{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;padding:12px 4px}
+ #view-invitation .inv-list table td{word-break:keep-all;overflow-wrap:anywhere;font-size:13px}
+ #view-invitation .inv-list td.inv-index{grid-column:1;grid-row:1}
+ #view-invitation .inv-list td.inv-rel{grid-column:2;grid-row:1}
+ #view-invitation .inv-list td.inv-name{grid-column:1/-1;font-size:16px}
+ #view-invitation.guest-page .inv-list td:nth-child(4){grid-column:1/-1;font-size:15px}
+ #view-invitation .inv-list td.inv-status-cell{grid-column:1/-1}
+ #view-invitation .inv-list td.inv-edit-cell{grid-column:1/-1}
+ #view-invitation .inv-list tr.inv-highlight{background:var(--groom-soft)}
+ #view-invitation .inv-list label{min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -853,6 +895,27 @@ button.cb-annual-grid:hover,button.cb-annual-grid:focus-visible{background:var(-
     <section class="panel">
       <div class="list-head"><h2 id="inv-title">청첩장 모임 명단</h2><span class="next-no" id="inv-count"></span></div>
       <div class="inv-actions"><input id="inv-search" type="search" placeholder="이름 또는 관계 검색" aria-label="이름 또는 관계 검색"><select id="inv-status" aria-label="진행 상태"></select><select id="inv-kind" aria-label="청첩장 유형"><option value="">모든 유형</option><option>지류</option><option>모바일</option><option value="미정">미정</option></select></div>
+      <div class="inv-bulk" id="inv-bulk" hidden>
+        <label><input type="checkbox" id="inv-select-all">전체 선택</label>
+        <strong id="inv-selected" aria-live="polite">0건 선택</strong>
+        <button type="button" class="btn" id="inv-dates" disabled>날짜 일괄 수정</button>
+        <button type="button" class="btn" id="inv-delete" disabled>선택 삭제</button>
+        <button type="button" class="btn" id="inv-bin" aria-pressed="false">휴지통</button>
+      </div>
+      <dialog id="inv-batch-dialog" aria-labelledby="inv-batch-title">
+        <form id="inv-batch-form">
+          <h2 id="inv-batch-title">날짜 일괄 수정</h2>
+          <p id="inv-batch-preview"></p>
+          <div id="inv-date-box">
+            <label>수정할 날짜<select id="inv-date-key"><option value="meetingDate">모임 날짜</option><option value="deliveryDate">전달 날짜</option></select></label>
+            <label>날짜 선택<input type="date" id="inv-date-value"></label>
+            <label class="inv-clear"><input type="checkbox" id="inv-clear-date">날짜 지우기</label>
+          </div>
+          <p id="inv-batch-hint"></p>
+          <p class="msg err" role="alert" id="inv-batch-error"></p>
+          <div class="actions"><button class="btn" id="inv-batch-cancel" type="button">취소</button><button class="btn primary" type="submit" id="inv-batch-save">적용</button></div>
+        </form>
+      </dialog>
       <p id="inv-msg" class="msg" role="status"></p>
       <div id="inv-list" class="inv-list"></div>
     </section>
@@ -3236,10 +3299,99 @@ window.FIREBASE_CONFIG = {
       status.replaceChildren(...items.map(([v,t])=>{const o=el("option",null,t);o.value=v;return o}));
       c("title").textContent=guests?(side==="groom"?"신랑하객":"신부하객"):mode==="meeting"?"청첩장 모임 명단":"청첩장 전달 명단";
     }
+    const picked=new Set(),batchDialog=c("batch-dialog");
+    let visible=[],trash=false,batch=null,saving=false;
+    function syncBulk(){
+      c("bulk").hidden=!ready||!book;
+      const count=picked.size,all=c("select-all");
+      all.checked=visible.length>0&&count===visible.length;
+      all.indeterminate=count>0&&count<visible.length;
+      all.disabled=!visible.length||saving;
+      c("selected").textContent=count+"건 선택";
+      c("dates").hidden=trash;
+      c("dates").disabled=c("delete").disabled=!count||saving;
+      c("delete").textContent=trash?"선택 복원":"선택 삭제";
+      c("bin").textContent=trash?"명단으로":"휴지통";
+      c("bin").setAttribute("aria-pressed",String(trash));
+    }
+    c("select-all").onchange=()=>{
+      picked.clear();
+      if(c("select-all").checked)visible.forEach(r=>picked.add(r.key));
+      show();
+    };
+    c("bin").onclick=()=>{
+      trash=!trash;picked.clear();c("search").value="";c("kind").value="";
+      c("status").value="";c("list").scrollTop=0;c("msg").textContent="";show();
+    };
+    function describeAction(){
+      const date=batch?.action==="date",clear=c("clear-date").checked;
+      c("date-box").hidden=!date;
+      c("date-value").disabled=!date||clear;
+      c("date-value").required=date&&!clear;
+      c("batch-hint").textContent=date?
+        (c("date-key").value==="deliveryDate"?(clear?"전달일을 지우면 미전달로 바뀝니다.":"전달일을 입력하면 전달 완료로 표시됩니다."):"모임 날짜만 바뀌며 진행 여부는 유지됩니다."):
+        (trash?"선택한 하객을 이전 정보와 함께 복원합니다.":"선택한 하객이 명단, 모임, 전달 목록에서 제외됩니다. 휴지통에서 복원할 수 있으며 원본 시트는 유지됩니다.");
+    }
+    function openBatch(action){
+      const rows=visible.filter(r=>picked.has(r.key));
+      if(!rows.length||saving||!active||!can("plan"))return;
+      batch={action,rows,version:epoch};
+      c("batch-title").textContent=action==="date"?"날짜 일괄 수정":trash?"선택한 하객 복원":"선택한 하객 삭제";
+      c("batch-preview").textContent=rows.length+"건 선택 / "+rows.slice(0,5).map(r=>r.name+(r.relation?" ("+r.relation+")":"")).join(", ")+(rows.length>5?" 외 "+(rows.length-5)+"건":"");
+      c("batch-error").textContent="";
+      c("date-key").value=mode==="delivery"?"deliveryDate":"meetingDate";
+      c("date-value").value="";c("clear-date").checked=false;
+      c("batch-save").textContent=action==="date"?"일괄 적용":trash?"복원":"휴지통으로 이동";
+      describeAction();batchDialog.showModal();
+    }
+    c("dates").onclick=()=>openBatch("date");
+    c("delete").onclick=()=>openBatch(trash?"restore":"remove");
+    c("date-key").onchange=c("clear-date").onchange=describeAction;
+    c("batch-cancel").onclick=()=>batchDialog.close();
+    batchDialog.oncancel=e=>{if(saving)e.preventDefault()};
+    batchDialog.onclose=()=>{batch=null;c("batch-preview").textContent="";c("batch-error").textContent=""};
+    function changeFor(action,key,value,clear){
+      if(action!=="date")return {removed:action==="remove"};
+      if(key==="deliveryDate")return {deliveryDate:clear?"":value,delivered:!clear};
+      return {meetingDate:clear?"":value};
+    }
+    function batchChange(data,rows,patch){
+      const byKey=new Map(data.items.map(r=>[r.key,r]));
+      for(const before of rows){
+        const r=byKey.get(before.key),prev=data.overrides[before.key]||{},now={...r,...prev};
+        if(!r||now.name!==before.name||now.side!==before.side||now.relation!==before.relation||
+           now.no!==before.no||!!now.removed!==!!before.removed||
+           Object.keys(patch).some(k=>now[k]!==before[k]))throw Error("changed");
+        data.overrides[r.key]={...prev,...patch};
+      }
+    }
+    c("batch-form").onsubmit=async e=>{
+      e.preventDefault();
+      if(!batch||saving||!can("plan")||!active)return;
+      const {rows,action,version}=batch,uid=me.uid;
+      const patch=changeFor(action,c("date-key").value,c("date-value").value,c("clear-date").checked);
+      saving=true;c("batch-save").disabled=c("batch-cancel").disabled=true;
+      try{
+        await fdb.runTransaction(async tx=>{
+          const snapshot=await tx.get(ref()),data=readBook(snapshot);
+          if(!data||!active||version!==epoch||uid!==me?.uid||!can("plan"))throw Error("access");
+          batchChange(data,rows,patch);
+          tx.update(ref(),{grid:JSON.stringify(data)});
+        });
+        if(version!==epoch)return;
+        picked.clear();batchDialog.close();show();
+        c("msg").textContent=rows.length+"건"+(action==="date"?"의 날짜를 수정했습니다.":action==="remove"?"을 휴지통으로 옮겼습니다.":"을 복원했습니다.");
+      }catch(err){
+        if(version===epoch)c("batch-error").textContent=err.message==="changed"?"명단이 변경됐습니다. 닫고 다시 선택해 주세요.":"저장하지 못했습니다. 연결과 권한을 확인해 주세요.";
+      }finally{
+        saving=false;c("batch-save").disabled=c("batch-cancel").disabled=false;syncBulk();
+      }
+    };
     function show(){
       if(!active||!can("plan"))return;
-      const all=current().filter(r=>side==="all"||r.side===side),q=trim(c("search").value).toLowerCase(),status=c("status").value,kind=c("kind").value;
-      const list=all.filter(r=>{
+      const sideItems=current().filter(r=>side==="all"||r.side===side);
+      const all=sideItems.filter(r=>!r.removed),q=trim(c("search").value).toLowerCase(),status=c("status").value,kind=c("kind").value;
+      const list=sideItems.filter(r=>!!r.removed===trash).filter(r=>{
         if(q&&!((r.name+" "+r.relation).toLowerCase().includes(q)))return false;
         if(kind&&r.kind!==kind)return false;
         if(!status)return true;
@@ -3263,22 +3415,36 @@ window.FIREBASE_CONFIG = {
           side==="groom"?stat("과거에 낸 금액",krw(total("pastGift")),"입력 "+all.filter(r=>r.pastGift!=null).length+"건"):stat("시트 수량",total("qty")+"개","신부측 T열 합계"));
       }else if(mode==="meeting")stats.replaceChildren(stat("전체 명단",all.length+"건"),stat("진행 O",all.filter(r=>r.meetingStatus==="O").length+"건"),stat("미진행 X",all.filter(r=>r.meetingStatus==="X").length+"건"),stat("일정 등록",all.filter(r=>r.meetingDate).length+"건","1/N 비용 "+krw(all.reduce((n,r)=>n+(r.cost||0),0))));
       else stats.replaceChildren(stat("전체 명단",all.length+"건"),stat("전달 완료",all.filter(r=>r.delivered===true).length+"건"),stat("미전달",all.filter(r=>r.delivered!==true).length+"건"),stat("지류 / 모바일",all.filter(r=>r.kind==="지류").length+" / "+all.filter(r=>r.kind==="모바일").length,"명단 기준"));
-      c("count").textContent=ready?(list.length+" / "+all.length+"건"):"";
+      visible=list;
+      const shown=new Set(visible.map(r=>r.key));
+      for(const key of picked)if(!shown.has(key))picked.delete(key);
+      syncBulk();
+      c("count").textContent=ready?((trash?"휴지통 ":"")+list.length+" / "+(trash?sideItems.length-all.length:all.length)+"건"):"";
       const box=c("list");box.replaceChildren();
       if(!ready){box.append(el("p","inv-muted","명단을 불러오는 중입니다."));return}
       if(!book){box.append(el("p","inv-muted",isAdmin?"관리자용 구글시트 가져오기로 명단을 등록해 주세요.":"아직 등록된 명단이 없습니다. 관리자에게 명단 등록을 요청해 주세요."));return}
-      if(!list.length){box.append(el("p","inv-muted","조건에 맞는 명단이 없습니다."));return}
+      if(!list.length){box.append(el("p","inv-muted",trash?"휴지통에 해당하는 하객이 없습니다.":"조건에 맞는 명단이 없습니다."));return}
       const table=el("table"),thead=el("thead"),tr=el("tr"),body=el("tbody");
       const giftCol=side==="groom"?"나의 축의금액":"수량";
-      const headers=guests?["번호","성함","관계",giftCol,"청첩장","성인","소인","모임","모임 날짜","1/N 비용","전달","수정"]:mode==="meeting"?["구분","성함","관계","청첩장","진행여부","모임 날짜","1/N 비용","수정"]:["구분","성함","관계","청첩장","수량","전달 완료","전달 날짜","수정"];
+      const headers=["번호","관계","성함",...(guests?[giftCol]:[]),...(side==="all"?["구분"]:[]),"청첩장",
+        ...(guests?["성인","소인","모임","모임 날짜","1/N 비용"]:mode==="meeting"?["진행여부","모임 날짜","1/N 비용"]:["수량"]),
+        "전달 완료",...(mode==="delivery"?["전달 날짜"]:[]),...(trash?[]:["수정"])];
       headers.forEach(h=>{const th=el("th",null,h);th.scope="col";tr.append(th)});thead.append(tr);
       const makeCell=(row,label,value,cls)=>{const td=el("td",cls);td.dataset.label=label;if(typeof value==="string")td.textContent=value;else td.append(value);row.append(td);return td};
       for(const r of list){
         const row=el("tr");
-        if(guests)makeCell(row,"번호",r.no||"—");
-        else makeCell(row,"구분",el("span","inv-side "+r.side,SIDE[r.side]));
-        const name=el("span",null,r.name);makeCell(row,"성함",name);
-        makeCell(row,"관계",r.relation||"—");
+        const label=el("label","inv-pick"),pick=el("input");
+        pick.type="checkbox";pick.checked=picked.has(r.key);
+        pick.setAttribute("aria-label",SIDE[r.side]+" "+r.no+"번 "+r.name+" 선택");
+        row.classList.toggle("inv-highlight",pick.checked);
+        pick.onchange=()=>{
+          if(pick.checked)picked.add(r.key);else picked.delete(r.key);
+          row.classList.toggle("inv-highlight",pick.checked);syncBulk();
+        };
+        label.append(pick,el("span",null,r.no||"—"));makeCell(row,"번호",label,"inv-index");
+        makeCell(row,"관계",r.relation||"—","inv-rel");
+        makeCell(row,"성함",r.name,"inv-name");
+        if(side==="all")makeCell(row,"구분",el("span","inv-side "+r.side,SIDE[r.side]));
         if(guests)makeCell(row,giftCol,side==="groom"?(r.pastGift==null?"미입력":krw(r.pastGift)):(r.qty==null?"—":String(r.qty)),side==="groom"&&r.pastGift!=null?"inv-paid":"");
         makeCell(row,"청첩장",r.kind);
         if(guests){
@@ -3286,19 +3452,28 @@ window.FIREBASE_CONFIG = {
           makeCell(row,"모임",r.meetingStatus||"미정");
           makeCell(row,"모임 날짜",r.meetingDate||"—");
           makeCell(row,"1/N 비용",r.cost==null?"—":krw(r.cost));
-          makeCell(row,"전달",r.delivered?"완료":"미전달",r.delivered?"inv-done":"");
+
         }else if(mode==="meeting"){
           makeCell(row,"진행여부",r.meetingStatus==="O"?"O":r.meetingStatus==="X"?"X":"미정",r.meetingStatus==="O"?"inv-done":"");
           makeCell(row,"모임 날짜",r.meetingDate||"미정");
           makeCell(row,"1/N 비용",r.cost==null?"—":krw(r.cost));
         }else{
           makeCell(row,"수량",r.qty==null?"—":String(r.qty));
-          const check=el("input");check.type="checkbox";check.checked=r.delivered===true;check.setAttribute("aria-label",r.name+" 청첩장 전달 완료");
-          check.onchange=async()=>{check.disabled=true;const ok=check.checked;try{await update(r.key,{delivered:ok,deliveryDate:ok?(r.deliveryDate||todayStr()):""})}catch(e){check.checked=!ok;c("msg").textContent="저장하지 못했습니다. 다시 시도해 주세요."}finally{check.disabled=false}};
-          makeCell(row,"전달 완료",check);
-          makeCell(row,"전달 날짜",r.deliveryDate||"—");
         }
-        const btn=el("button","btn inv-change","수정");btn.type="button";btn.setAttribute("aria-label",r.name+" 정보 수정");btn.onclick=()=>openEdit(r);makeCell(row,"수정",btn);body.append(row);
+        const delivered=el("label","inv-delivered"),check=el("input");
+        check.type="checkbox";check.checked=r.delivered===true;check.disabled=trash;
+        check.setAttribute("aria-label",r.no+"번 "+r.name+" 청첩장 전달 완료");
+        check.onchange=async()=>{
+          const ok=check.checked;check.disabled=true;
+          try{await update(r.key,{delivered:ok,deliveryDate:ok?(r.deliveryDate||todayStr()):""})}
+          catch(e){check.checked=!ok;c("msg").textContent="전달 여부를 저장하지 못했습니다. 다시 시도해 주세요."}
+          finally{check.disabled=false}
+        };
+        delivered.append(check,el("span",check.checked?"inv-done":"inv-muted",check.checked?"완료":"미전달"));
+        makeCell(row,"전달 완료",delivered,"inv-status-cell");
+        if(mode==="delivery")makeCell(row,"전달 날짜",r.deliveryDate||"—");
+        if(trash){body.append(row);continue}
+        const btn=el("button","btn inv-change","수정");btn.type="button";btn.setAttribute("aria-label",r.name+" 정보 수정");btn.onclick=()=>openEdit(r);makeCell(row,"수정",btn,"inv-edit-cell");body.append(row);
       }
       table.append(thead,body);box.append(table);
     }
@@ -3308,6 +3483,7 @@ window.FIREBASE_CONFIG = {
         const s=await tx.get(ref()),data=readBook(s);
         if(!active||epoch!==version||me?.uid!==user||!can("plan")||!data?.items.some(r=>r.key===key))throw Error("changed");
         const old=Object.hasOwn(data.overrides,key)?data.overrides[key]:{};
+        if(old.removed)throw Error("removed");
         data.overrides[key]={...old,...patch};
         tx.update(ref(),{grid:JSON.stringify(data)});
       });
@@ -3334,8 +3510,7 @@ window.FIREBASE_CONFIG = {
         field("cost","1/N 비용 (원)","number",r.cost);
       }else{
         field("qty","수량","number",r.qty);
-        field("delivered","전달 여부","select",r.delivered===true?"yes":"no",[["no","미전달"],["yes","전달 완료"]]);
-        field("deliveryDate","전달 날짜","date",r.deliveryDate);
+        if(r.delivered)field("deliveryDate","전달 날짜","date",r.deliveryDate);
       }
       dialog.showModal();
     }
@@ -3347,14 +3522,14 @@ window.FIREBASE_CONFIG = {
         patch.relation=v("relation");
         for(const id of ["adults","children",side==="groom"?"pastGift":"qty"])patch[id]=v(id)===""?null:Number(v(id));
       }else if(mode==="meeting")Object.assign(patch,{meetingStatus:v("meetingStatus"),meetingDate:v("meetingDate"),cost:v("cost")===""?null:Number(v("cost"))});
-      else Object.assign(patch,{qty:v("qty")===""?null:Number(v("qty")),delivered:v("delivered")==="yes",deliveryDate:v("delivered")==="yes"?(v("deliveryDate")||todayStr()):""});
+      else{patch.qty=v("qty")===""?null:Number(v("qty"));if(edit.delivered)patch.deliveryDate=v("deliveryDate")||edit.deliveryDate||todayStr()}
       const changed=Object.fromEntries(Object.entries(patch).filter(([k,value])=>value!==(edit[k]??(k==="delivered"?false:k==="deliveryDate"?"":null))));
       submit.disabled=true;
       try{if(Object.keys(changed).length)await update(edit.key,changed);dialog.close()}
       catch(e){c("edit-msg").textContent="저장하지 못했습니다. 다시 시도해 주세요."}finally{submit.disabled=false}
     };
     function selectInvitationPage(next){
-      mode=next;guests=mode==="guests";
+      picked.clear();c("msg").textContent="";mode=next;guests=mode==="guests";
       if(guests&&side==="all")side="groom";
       c("context").hidden=!guests;
       view.classList.toggle("guest-page",guests);
@@ -3373,11 +3548,11 @@ window.FIREBASE_CONFIG = {
     };
     c("sides").onclick=e=>{
       const b=e.target.closest("[data-side]");if(!b||b.dataset.side===side)return;
-      side=b.dataset.side;c("search").value="";c("kind").value="";c("list").scrollTop=0;
+      picked.clear();c("msg").textContent="";side=b.dataset.side;c("search").value="";c("kind").value="";c("list").scrollTop=0;
       for(const a of c("sides").children)a.setAttribute("aria-pressed",String(a===b));
       filterMode();show();
     };
-    for(const id of ["search","status","kind"])c(id).oninput=show;
+    for(const id of ["search","status","kind"])c(id).oninput=()=>{picked.clear();c("msg").textContent="";c("list").scrollTop=0;show()};
     async function importItems(items,id,version){
       const user=me?.uid;
       if(!active||!isAdmin||!can("plan")||epoch!==version||!user)throw Error("권한을 확인해 주세요.");
@@ -3418,6 +3593,8 @@ window.FIREBASE_CONFIG = {
         if(on)selectInvitationPage(summary?"guests":"meeting");
         return;
       }
+      picked.clear();visible=[];trash=false;
+      if(batchDialog.open)batchDialog.close();batch=null;
       c("explain").textContent="";c("search").value="";c("kind").value="";c("count").textContent="";
       active=on;epoch++;ready=false;book=null;c("msg").textContent="";c("import-msg").textContent="";c("list").replaceChildren();c("stats").replaceChildren();c("url").value="";source.hidden=!on||!isAdmin;source.open=false;
       if(unsub){unsub();unsub=null}
