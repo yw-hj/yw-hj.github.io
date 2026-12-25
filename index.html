@@ -818,6 +818,36 @@ button.cb-annual-grid:hover,button.cb-annual-grid:focus-visible{background:var(-
  #view-invitation .inv-list tr.inv-highlight{background:var(--groom-soft)}
  #view-invitation .inv-list label{min-height:44px}
 }
+
+#inv-meet-dialog{max-height:90dvh;overflow:auto}
+#inv-meet-dialog p,#inv-meet-dialog h2{margin:0}
+#inv-meet-dialog p{font-size:13px;line-height:1.55;word-break:keep-all}
+#inv-meet-form>label,#inv-meet-pair label{display:grid;gap:5px;font-size:14px;font-weight:600}
+#inv-meet-pair{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+#inv-meet-pair input,#inv-meet-pair select,#inv-meet-form>label input{width:100%;min-width:0;font-size:16px}
+#inv-meet-people{max-height:22vh;overflow:auto;border:1px solid var(--line);border-radius:9px}
+#inv-meet-people label{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;min-height:42px;font-size:14px}
+#inv-meet-people label+label{border-top:1px solid var(--line)}
+#inv-meet-people small{margin-left:auto;font-size:13px;white-space:nowrap}
+#inv-meet-create:not(:disabled){color:#fff;background:#1b5749;border-color:#1b5749}
+#view-invitation tr.inv-grouphead{display:table-row}
+#view-invitation tr.inv-grouphead td{padding:0;border:0;white-space:normal}
+#view-invitation tr.inv-grouphead td:before{display:none}
+.inv-groupbar{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;width:100%;padding:9px 10px;background:var(--groom-soft);border-left:4px solid var(--groom);color:var(--ink)}
+.inv-groupbar strong{font-size:15px;overflow-wrap:anywhere}
+.inv-groupbar .btn{margin-left:auto;font-size:13px;padding:6px 10px}
+.inv-groupcost{font-size:13px;font-weight:600;color:var(--groom);white-space:pre-line}
+#view-invitation tr.inv-member td:first-child{border-left:3px solid var(--groom-soft)}
+#view-invitation .inv-groupbar span{font-size:13px}
+@media(max-width:650px){
+ #view-invitation tr.inv-grouphead{display:block;padding:0;margin:8px 0 0}
+ #view-invitation tr.inv-grouphead td{display:block}
+ .inv-groupbar strong{flex-basis:100%}
+ #inv-meet-create{grid-column:1/-1}
+ #view-invitation .inv-bulk:has(#inv-meet-create:not([hidden])) #inv-selected{grid-column:2;grid-row:1;text-align:center}
+ #view-invitation .inv-bulk:has(#inv-meet-create:not([hidden])) #inv-meet-create{grid-column:3;grid-row:1}
+ #inv-meet-dialog{padding:14px}
+}
 </style>
 </head>
 <body>
@@ -898,10 +928,32 @@ button.cb-annual-grid:hover,button.cb-annual-grid:focus-visible{background:var(-
       <div class="inv-bulk" id="inv-bulk" hidden>
         <label><input type="checkbox" id="inv-select-all">전체 선택</label>
         <strong id="inv-selected" aria-live="polite">0건 선택</strong>
+        <button type="button" class="btn" id="inv-meet-create" hidden disabled>모임 묶기</button>
         <button type="button" class="btn" id="inv-dates" disabled>날짜 일괄 수정</button>
         <button type="button" class="btn" id="inv-delete" disabled>선택 삭제</button>
         <button type="button" class="btn" id="inv-bin" aria-pressed="false">휴지통</button>
       </div>
+      <dialog id="inv-meet-dialog" aria-labelledby="inv-meet-heading">
+        <form id="inv-meet-form">
+          <h2 id="inv-meet-heading">모임 묶기</h2>
+          <label>모임 이름<input type="text" id="inv-meet-title" maxlength="70" required></label>
+          <div id="inv-meet-pair">
+            <label>모임 날짜<input type="text" placeholder="예시  12/19" id="inv-meet-date" maxlength="40"></label>
+            <label>진행 여부<select id="inv-meet-status"><option value="">미정</option><option value="O">진행 O</option><option value="X">미진행 X</option></select></label>
+          </div>
+          <label>모임 총액 (원)<input type="number" min="0" max="999999999" step="1" inputmode="numeric" id="inv-meet-cost"></label>
+          <p id="inv-meet-info"></p>
+          <strong id="inv-meet-count"></strong>
+          <div id="inv-meet-people"></div>
+          <p class="inv-muted">모임 총액은 각 참석자에게 표시하고 합계에는 한 번만 더합니다. 묶음을 해제하면 묶기 전 개인 기록으로 돌아갑니다.</p>
+          <p class="msg err" id="inv-meet-error" role="alert"></p>
+          <div class="wed-buttons">
+            <button id="inv-meet-undo" type="button" class="btn">묶음 해제</button>
+            <button id="inv-meet-cancel" type="button" class="btn">취소</button>
+            <button id="inv-meet-save" type="submit" class="btn primary">모임 저장</button>
+          </div>
+        </form>
+      </dialog>
       <dialog id="inv-batch-dialog" aria-labelledby="inv-batch-title">
         <form id="inv-batch-form">
           <h2 id="inv-batch-title">날짜 일괄 수정</h2>
@@ -3290,12 +3342,110 @@ window.FIREBASE_CONFIG = {
       }
       return data;
     }
-    const current=()=>book?book.items.map(r=>({...r,...(Object.hasOwn(book.overrides,r.key)?book.overrides[r.key]:{})})):[];
+    function invitationRows(data){
+      if(!data)return [];
+      const groups=new Map();
+      for(const [id,group] of Object.entries(data.meetings||{})){
+        for(const k of group.keys)groups.set(k,{meetingId:id,meetingTitle:group.title,meetingStatus:group.status,meetingDate:group.date,cost:group.cost});
+      }
+      return data.items.map(r=>({...r,...data.overrides[r.key],...groups.get(r.key)}));
+    }
+    const current=()=>invitationRows(book);
+    function meetingTotal(rows){
+      const counted=new Set();
+      return rows.reduce((total,r)=>{
+        if(r.meetingId&&counted.has(r.meetingId))return total;
+        if(r.meetingId)counted.add(r.meetingId);
+        return total+(r.cost||0);
+      },0);
+    }
+    function meetingOrder(rows){
+      const blocks=new Map();
+      for(const r of rows){
+        const id=r.meetingId||r.key;
+        if(!blocks.has(id))blocks.set(id,[]);
+        blocks.get(id).push(r);
+      }
+      return Array.from(blocks.values()).flat();
+    }
+    const meetDialog=c("meet-dialog");
+    let grouping=null,groupSaving=false;
+    function openGroup(chosen){
+      if(!chosen.length||groupSaving||!active||!can("plan"))return;
+      const grouped=new Set(chosen.map(r=>r.meetingId).filter(Boolean));
+      if(grouped.size>1){c("msg").textContent="여러 모임이 선택됐습니다. 한 모임씩 수정해 주세요.";return}
+      c("msg").textContent="";
+      const id=[...grouped][0],previous=book.meetings?.[id],requested=new Set(chosen.map(r=>r.key));
+      const people=current().filter(r=>!r.removed&&(requested.has(r.key)||(id&&r.meetingId===id)));
+      const checked=new Set(people.map(r=>r.key));
+      grouping={id,previous,people,checked,version:epoch};
+      c("meet-heading").textContent=id?"모임 수정":"모임 묶기";
+      c("meet-error").textContent="";c("meet-undo").hidden=!id;
+      const unique=k=>{const values=[...new Set(people.map(r=>r[k]).filter(Boolean))];return values.length===1?values[0]:""};
+      const total=meetingTotal(people);
+      c("meet-title").value=previous?.title||((people.length<=3?people.map(r=>r.name).join(", "):people[0].name+" 외 "+(people.length-1)+"명")+" 모임").slice(0,70);
+      c("meet-date").value=previous?.date??unique("meetingDate");
+      c("meet-status").value=previous?.status??unique("meetingStatus");
+      c("meet-cost").value=people.some(r=>r.cost!=null)?total:"";
+      c("meet-info").textContent="기존 비용 합계 "+krw(total)+". 같은 금액을 여러 번 입력한 경우 실제 총액으로 수정하세요.";
+      const list=c("meet-people");list.replaceChildren();
+      const updateCount=()=>{c("meet-count").textContent="참석자 "+checked.size+"명";c("meet-save").disabled=checked.size<2};
+      for(const r of people){
+        const label=el("label"),input=el("input");input.type="checkbox";input.checked=true;
+        input.onchange=()=>{if(input.checked)checked.add(r.key);else checked.delete(r.key);updateCount()};
+        label.append(input,el("span",null,SIDE[r.side]+" "+r.no+"번 "+r.name));
+        if(r.cost!=null)label.append(el("small",null,(r.meetingId?"묶음 ":"")+krw(r.cost)));
+        list.append(label);
+      }
+      updateCount();meetDialog.showModal();
+    }
+    function meetingChange(data,selection,value){
+      const {id,people,previous}=selection;
+      const rows=new Map(invitationRows(data).map(r=>[r.key,r]));
+      if(id&&JSON.stringify(data.meetings?.[id])!==JSON.stringify(previous))throw Error("changed");
+      for(const r of people){
+        const now=rows.get(r.key);
+        if(!now||now.removed||["meetingId","meetingStatus","meetingDate","cost","no","name","relation"].some(k=>now[k]!==r[k]))throw Error("changed");
+      }
+      if(!data.meetings)data.meetings={};
+      if(!value){delete data.meetings[id];return}
+      const hidden=(previous?.keys||[]).filter(k=>!rows.has(k)||rows.get(k).removed);
+      data.meetings[id||value.id]={title:value.title,date:value.date,status:value.status,cost:value.cost,keys:[...selection.checked,...hidden]};
+    }
+    async function saveGroup(remove){
+      if(!grouping||!active||groupSaving||!can("plan"))return;
+      const selection=grouping,uid=me.uid;
+      const title=trim(c("meet-title").value),cost=c("meet-cost").value;
+      if(!remove&&(!title||selection.checked.size<2)){c("meet-error").textContent="모임 이름과 참석자 2명 이상을 확인해 주세요.";return}
+      if(remove&&(!selection.id||!confirm("모임 묶음을 해제하고 이전 개인별 날짜와 비용을 복원할까요?")))return;
+      const value=remove?null:{id:selection.id||fdb.collection("planTasks").doc().id,title,date:trim(c("meet-date").value),status:c("meet-status").value,cost:cost===""?null:Number(cost)};
+      groupSaving=true;
+      for(const b of c("meet-form").elements)b.disabled=true;
+      try{
+        await fdb.runTransaction(async tx=>{
+          const snap=await tx.get(ref()),data=readBook(snap);
+          if(!data||!active||selection.version!==epoch||me?.uid!==uid||!can("plan"))throw Error("access");
+          meetingChange(data,selection,value);tx.update(ref(),{grid:JSON.stringify(data)});
+        });
+        if(selection.version!==epoch)return;
+        picked.clear();meetDialog.close();show();
+        c("msg").textContent=remove?"모임 묶음을 해제했습니다.":selection.checked.size+"명을 한 모임으로 저장했습니다.";
+      }catch(err){
+        if(selection.version===epoch)c("meet-error").textContent=err.message==="changed"?"명단이 변경되었습니다. 다시 열어 주세요.":"모임을 저장하지 못했습니다. 연결과 권한을 확인해 주세요.";
+      }finally{groupSaving=false;for(const b of c("meet-form").elements)b.disabled=false}
+    }
+    c("meet-create").onclick=()=>openGroup(visible.filter(r=>picked.has(r.key)));
+    c("meet-cancel").onclick=()=>meetDialog.close();
+    c("meet-undo").onclick=()=>saveGroup(true);
+    c("meet-form").onsubmit=e=>{e.preventDefault();saveGroup(false)};
+    meetDialog.oncancel=e=>{if(groupSaving)e.preventDefault()};
+    meetDialog.onclose=()=>{grouping=null;c("meet-people").replaceChildren();c("meet-info").textContent="";c("meet-form").reset()};
+
     function stat(label,n,small){
       const tile=el("div","tile");tile.append(el("span","k",label),el("strong","v",String(n)),el("span","s",small||""));return tile
     }
     function filterMode(){
-      const status=c("status"),items=guests?[["","전체 명단"],...(side==="groom"?[["gift","금액 입력"],["blank","금액 미입력"]]:[]),["expected","예상 인원 입력"],["unset","예상 인원 미입력"],["pending","미전달"],["done","전달 완료"]]:mode==="meeting"?[["","모든 상태"],["O","진행 O"],["X","미진행 X"],["undecided","미정"],["dated","일정 등록"]]:[["","모든 상태"],["pending","미전달"],["done","전달 완료"]];
+      const status=c("status"),items=guests?[["","전체 명단"],...(side==="groom"?[["gift","금액 입력"],["blank","금액 미입력"]]:[]),["expected","예상 인원 입력"],["unset","예상 인원 미입력"],["pending","미전달"],["done","전달 완료"]]:mode==="meeting"?[["","모든 상태"],["O","진행 O"],["X","미진행 X"],["undecided","미정"],["dated","일정 등록"],["group","묶은 모임만"],["single","개별 하객만"]]:[["","모든 상태"],["pending","미전달"],["done","전달 완료"]];
       status.replaceChildren(...items.map(([v,t])=>{const o=el("option",null,t);o.value=v;return o}));
       c("title").textContent=guests?(side==="groom"?"신랑하객":"신부하객"):mode==="meeting"?"청첩장 모임 명단":"청첩장 전달 명단";
     }
@@ -3308,6 +3458,8 @@ window.FIREBASE_CONFIG = {
       all.indeterminate=count>0&&count<visible.length;
       all.disabled=!visible.length||saving;
       c("selected").textContent=count+"건 선택";
+      c("meet-create").hidden=trash||mode!=="meeting";
+      c("meet-create").disabled=count<2||saving;
       c("dates").hidden=trash;
       c("dates").disabled=c("delete").disabled=!count||saving;
       c("delete").textContent=trash?"선택 복원":"선택 삭제";
@@ -3356,13 +3508,17 @@ window.FIREBASE_CONFIG = {
       return {meetingDate:clear?"":value};
     }
     function batchChange(data,rows,patch){
-      const byKey=new Map(data.items.map(r=>[r.key,r]));
+      const actualRows=invitationRows(data),byKey=new Map(actualRows.map(r=>[r.key,r]));
+      const affected=new Set(rows.map(r=>r.key));
       for(const before of rows){
-        const r=byKey.get(before.key),prev=data.overrides[before.key]||{},now={...r,...prev};
+        const r=byKey.get(before.key),prev=data.overrides[before.key]||{},now=r;
         if(!r||now.name!==before.name||now.side!==before.side||now.relation!==before.relation||
            now.no!==before.no||!!now.removed!==!!before.removed||
            Object.keys(patch).some(k=>now[k]!==before[k]))throw Error("changed");
-        data.overrides[r.key]={...prev,...patch};
+        if(r.meetingId&&"meetingDate" in patch){
+          if(r.meetingId!==before.meetingId||actualRows.some(member=>member.meetingId===r.meetingId&&!member.removed&&!affected.has(member.key)))throw Error("group");
+          data.meetings[r.meetingId].date=patch.meetingDate;
+        }else data.overrides[r.key]={...prev,...patch};
       }
     }
     c("batch-form").onsubmit=async e=>{
@@ -3382,7 +3538,7 @@ window.FIREBASE_CONFIG = {
         picked.clear();batchDialog.close();show();
         c("msg").textContent=rows.length+"건"+(action==="date"?"의 날짜를 수정했습니다.":action==="remove"?"을 휴지통으로 옮겼습니다.":"을 복원했습니다.");
       }catch(err){
-        if(version===epoch)c("batch-error").textContent=err.message==="changed"?"명단이 변경됐습니다. 닫고 다시 선택해 주세요.":"저장하지 못했습니다. 연결과 권한을 확인해 주세요.";
+        if(version===epoch)c("batch-error").textContent=err.message==="group"?"묶은 모임의 날짜는 참석자 전원을 선택하거나 모임 수정에서 변경해 주세요.":err.message==="changed"?"명단이 변경됐습니다. 닫고 다시 선택해 주세요.":"저장하지 못했습니다. 연결과 권한을 확인해 주세요.";
       }finally{
         saving=false;c("batch-save").disabled=c("batch-cancel").disabled=false;syncBulk();
       }
@@ -3392,9 +3548,11 @@ window.FIREBASE_CONFIG = {
       const sideItems=current().filter(r=>side==="all"||r.side===side);
       const all=sideItems.filter(r=>!r.removed),q=trim(c("search").value).toLowerCase(),status=c("status").value,kind=c("kind").value;
       const list=sideItems.filter(r=>!!r.removed===trash).filter(r=>{
-        if(q&&!((r.name+" "+r.relation).toLowerCase().includes(q)))return false;
+        if(q&&!((r.name+" "+r.relation+" "+(r.meetingTitle||"")).toLowerCase().includes(q)))return false;
         if(kind&&r.kind!==kind)return false;
         if(!status)return true;
+        if(status==="group")return !!r.meetingId;
+        if(status==="single")return !r.meetingId;
         if(status==="gift")return r.pastGift!=null;
         if(status==="blank")return r.pastGift==null;
         if(status==="expected")return r.adults!=null||r.children!=null;
@@ -3411,11 +3569,11 @@ window.FIREBASE_CONFIG = {
         stats.replaceChildren(stat("하객 명단",all.length+"건","전달 완료 "+all.filter(r=>r.delivered).length+"건"),
           stat("지류 / 모바일",type("지류")+" / "+type("모바일"),"유형 미정 "+type("미정")+"건"),
           stat("예상 인원",adults+kids+"명","성인 "+adults+"명 / 소인 "+kids+"명"),
-          stat("모임 비용",krw(total("cost")),"1/N 비용 합계"),
+          stat("모임 비용",krw(meetingTotal(all)),"모임별 1회 합산"),
           side==="groom"?stat("과거에 낸 금액",krw(total("pastGift")),"입력 "+all.filter(r=>r.pastGift!=null).length+"건"):stat("시트 수량",total("qty")+"개","신부측 T열 합계"));
-      }else if(mode==="meeting")stats.replaceChildren(stat("전체 명단",all.length+"건"),stat("진행 O",all.filter(r=>r.meetingStatus==="O").length+"건"),stat("미진행 X",all.filter(r=>r.meetingStatus==="X").length+"건"),stat("일정 등록",all.filter(r=>r.meetingDate).length+"건","1/N 비용 "+krw(all.reduce((n,r)=>n+(r.cost||0),0))));
+      }else if(mode==="meeting")stats.replaceChildren(stat("전체 명단",all.length+"건"),stat("진행 O",all.filter(r=>r.meetingStatus==="O").length+"건"),stat("미진행 X",all.filter(r=>r.meetingStatus==="X").length+"건"),stat("일정 등록",all.filter(r=>r.meetingDate).length+"건","모임 비용 "+krw(meetingTotal(all))),stat("묶은 모임",new Set(all.map(r=>r.meetingId).filter(Boolean)).size+"건","모임별 1회 합산"));
       else stats.replaceChildren(stat("전체 명단",all.length+"건"),stat("전달 완료",all.filter(r=>r.delivered===true).length+"건"),stat("미전달",all.filter(r=>r.delivered!==true).length+"건"),stat("지류 / 모바일",all.filter(r=>r.kind==="지류").length+" / "+all.filter(r=>r.kind==="모바일").length,"명단 기준"));
-      visible=list;
+      visible=mode==="meeting"?meetingOrder(list):list;
       const shown=new Set(visible.map(r=>r.key));
       for(const key of picked)if(!shown.has(key))picked.delete(key);
       syncBulk();
@@ -3427,12 +3585,25 @@ window.FIREBASE_CONFIG = {
       const table=el("table"),thead=el("thead"),tr=el("tr"),body=el("tbody");
       const giftCol=side==="groom"?"나의 축의금액":"수량";
       const headers=["번호","관계","성함",...(guests?[giftCol]:[]),...(side==="all"?["구분"]:[]),"청첩장",
-        ...(guests?["성인","소인","모임","모임 날짜","1/N 비용"]:mode==="meeting"?["진행여부","모임 날짜","1/N 비용"]:["수량"]),
+        ...(guests?["성인","소인","모임","모임 날짜","모임 비용"]:mode==="meeting"?["진행여부","모임 날짜","모임 비용"]:["수량"]),
         "전달 완료",...(mode==="delivery"?["전달 날짜"]:[]),...(trash?[]:["수정"])];
       headers.forEach(h=>{const th=el("th",null,h);th.scope="col";tr.append(th)});thead.append(tr);
       const makeCell=(row,label,value,cls)=>{const td=el("td",cls);td.dataset.label=label;if(typeof value==="string")td.textContent=value;else td.append(value);row.append(td);return td};
-      for(const r of list){
+      let lastGroup=null;
+      for(const r of visible){
         const row=el("tr");
+        if(mode==="meeting"&&r.meetingId&&!trash){
+          row.classList.add("inv-member");
+          if(r.meetingId!==lastGroup){
+            const groupRow=el("tr","inv-grouphead"),cell=el("td"),wrap=el("div","inv-groupbar");
+            const members=current().filter(x=>!x.removed&&x.meetingId===r.meetingId);
+            const btn=el("button","btn","모임 수정");
+            btn.type="button";btn.onclick=()=>openGroup([r]);
+            cell.colSpan=headers.length;
+            wrap.append(el("strong",null,r.meetingTitle),el("span",null,members.length+"명 / "+(r.meetingDate||"날짜 미정")),el("span",null,r.cost==null?"총액 미입력":"총액 "+krw(r.cost)),btn);
+            cell.append(wrap);groupRow.append(cell);body.append(groupRow);lastGroup=r.meetingId;
+          }
+        }
         const label=el("label","inv-pick"),pick=el("input");
         pick.type="checkbox";pick.checked=picked.has(r.key);
         pick.setAttribute("aria-label",SIDE[r.side]+" "+r.no+"번 "+r.name+" 선택");
@@ -3451,12 +3622,12 @@ window.FIREBASE_CONFIG = {
           makeCell(row,"성인",String(r.adults??"—"));makeCell(row,"소인",String(r.children??"—"));
           makeCell(row,"모임",r.meetingStatus||"미정");
           makeCell(row,"모임 날짜",r.meetingDate||"—");
-          makeCell(row,"1/N 비용",r.cost==null?"—":krw(r.cost));
+          makeCell(row,"모임 비용",r.cost==null?"—":(r.meetingId?"공동 ":"")+krw(r.cost),r.meetingId?"inv-groupcost":"");
 
         }else if(mode==="meeting"){
           makeCell(row,"진행여부",r.meetingStatus==="O"?"O":r.meetingStatus==="X"?"X":"미정",r.meetingStatus==="O"?"inv-done":"");
           makeCell(row,"모임 날짜",r.meetingDate||"미정");
-          makeCell(row,"1/N 비용",r.cost==null?"—":krw(r.cost));
+          makeCell(row,"모임 비용",r.cost==null?"—":(r.meetingId?"공동 ":"")+krw(r.cost),r.meetingId?"inv-groupcost":"");
         }else{
           makeCell(row,"수량",r.qty==null?"—":String(r.qty));
         }
@@ -3473,7 +3644,7 @@ window.FIREBASE_CONFIG = {
         makeCell(row,"전달 완료",delivered,"inv-status-cell");
         if(mode==="delivery")makeCell(row,"전달 날짜",r.deliveryDate||"—");
         if(trash){body.append(row);continue}
-        const btn=el("button","btn inv-change","수정");btn.type="button";btn.setAttribute("aria-label",r.name+" 정보 수정");btn.onclick=()=>openEdit(r);makeCell(row,"수정",btn,"inv-edit-cell");body.append(row);
+        const btn=el("button","btn inv-change","수정");btn.type="button";btn.setAttribute("aria-label",r.name+" 정보 수정");btn.onclick=()=>mode==="meeting"&&r.meetingId?openGroup([r]):openEdit(r);makeCell(row,"수정",btn,"inv-edit-cell");body.append(row);
       }
       table.append(thead,body);box.append(table);
     }
@@ -3483,7 +3654,7 @@ window.FIREBASE_CONFIG = {
         const s=await tx.get(ref()),data=readBook(s);
         if(!active||epoch!==version||me?.uid!==user||!can("plan")||!data?.items.some(r=>r.key===key))throw Error("changed");
         const old=Object.hasOwn(data.overrides,key)?data.overrides[key]:{};
-        if(old.removed)throw Error("removed");
+        if(old.removed||(("cost" in patch||"meetingDate" in patch||"meetingStatus" in patch)&&invitationRows(data).find(r=>r.key===key)?.meetingId))throw Error("removed");
         data.overrides[key]={...old,...patch};
         tx.update(ref(),{grid:JSON.stringify(data)});
       });
@@ -3561,7 +3732,7 @@ window.FIREBASE_CONFIG = {
       await fdb.runTransaction(async tx=>{
         const snap=await tx.get(ref()),previous=readBook(snap);
         if(!active||epoch!==version||me?.uid!==user||!isAdmin||!can("plan"))throw Error("권한이 변경되었습니다.");
-        const data={schema:2,sourceId:id||previous?.sourceId||"",updatedAt:new Date().toISOString(),items,overrides:previous?.overrides||{}};
+        const data={schema:2,sourceId:id||previous?.sourceId||"",updatedAt:new Date().toISOString(),items,overrides:previous?.overrides||{},meetings:previous?.meetings||{}};
         tx.set(ref(),{kind:"invitationRoster",title:"청첩장 관리",grid:JSON.stringify(data)});
       });
       c("import-msg").textContent="가져오기 완료: 신랑측 "+groom+"건, 신부측 "+bride+"건";
@@ -3595,6 +3766,7 @@ window.FIREBASE_CONFIG = {
       }
       picked.clear();visible=[];trash=false;
       if(batchDialog.open)batchDialog.close();batch=null;
+      if(meetDialog.open)meetDialog.close();grouping=null;
       c("explain").textContent="";c("search").value="";c("kind").value="";c("count").textContent="";
       active=on;epoch++;ready=false;book=null;c("msg").textContent="";c("import-msg").textContent="";c("list").replaceChildren();c("stats").replaceChildren();c("url").value="";source.hidden=!on||!isAdmin;source.open=false;
       if(unsub){unsub();unsub=null}
