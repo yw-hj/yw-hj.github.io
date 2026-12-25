@@ -107,7 +107,7 @@ button{font:inherit}
 .home .card:hover{border-color:var(--ink)}
 .home .c-ledger{border-top-color:var(--groom)}
 .home .c-trip{border-top-color:var(--bride)}
-.home .c-invitation{border-top-color:#927043}
+
 #view-invitation .inv-options{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #view-invitation .inv-options .tabs{flex-wrap:wrap}
 #view-invitation .inv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
@@ -657,7 +657,7 @@ button.cb-annual-grid:hover,button.cb-annual-grid:focus-visible{background:var(-
 }
 
 .home .c-guests{border-top-color:#24685d}
-.home .c-guests[hidden],.home .c-invitation[hidden],#view-invitation [hidden]{display:none!important}
+.home .c-guests[hidden],#view-invitation [hidden]{display:none!important}
 #view-invitation .inv-context{display:flex;gap:8px 16px;justify-content:space-between;flex-wrap:wrap;align-items:center;line-height:1.6;font-size:14px;word-break:keep-all}
 .inv-context a{color:var(--groom);font-weight:600}
 .guest-page #inv-sides{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);padding:5px;border-radius:14px;width:min(100%,480px)}
@@ -764,6 +764,18 @@ button.cb-annual-grid:hover,button.cb-annual-grid:focus-visible{background:var(-
 .home .ct,#view-title{word-break:keep-all;overflow-wrap:anywhere}
 .home .card{min-width:0}
 @media(max-width:440px){.home-edit-row{grid-template-columns:17px minmax(0,1fr) 42px 42px;gap:5px}}
+#view-invitation .inv-options{justify-content:space-between;gap:12px}
+#view-invitation #inv-modes,#view-invitation #inv-sides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:4px;gap:3px;width:min(100%,410px)}
+#view-invitation #inv-sides{width:min(100%,310px)}
+#view-invitation.guest-page #inv-sides{grid-template-columns:repeat(2,minmax(0,1fr))}
+#view-invitation .inv-options button{border-radius:9px;min-height:42px;font-weight:600;padding:7px 4px;word-break:keep-all}
+#inv-sides button[aria-pressed=true][data-side=groom]{background:#234b78;color:#fff}
+#inv-sides button[aria-pressed=true][data-side=bride]{background:#a33351;color:#fff}
+@media(max-width:810px){
+ #view-invitation #inv-modes,#view-invitation #inv-sides{width:100%}
+ #view-invitation .inv-options button{font-size:14px}
+ #view-invitation .inv-options{gap:8px}
+}
 </style>
 </head>
 <body>
@@ -828,16 +840,15 @@ button.cb-annual-grid:hover,button.cb-annual-grid:focus-visible{background:var(-
       <input aria-label="아파트옵션 주소" type="url" placeholder="아파트옵션 주소" required>
       <button class="btn" type="submit">신혼집 연결</button><small role="status"></small>
     </form>
-    <a class="card c-guests" hidden href="#guests"><span class="ct">청첩장정리</span><span class="cd">신랑하객 / 신부하객</span><span class="cs">예상 인원과 과거 축의금 →</span></a>
-    <a class="card c-invitation" hidden href="#invitation"><span class="ct">청첩장</span><span class="cd">청첩장 모임 일정과 전달 명단</span><span class="cs">모임 및 전달 관리 →</span></a>
+    <a class="card c-guests" hidden href="#guests"><span class="ct">청첩장정리</span><span class="cd">신랑하객 / 신부하객</span><span class="cs">하객 명단, 모임과 전달 관리 →</span></a>
     <a class="card c-cashbook" hidden href="#cashbook"><span class="ct">가계부</span><span class="cd">수입과 지출, 월별 예산</span><span class="cs">월별 내역 보기 →</span></a>
   </div>
   <section id="view-invitation" class="view" hidden aria-label="청첩장 관리">
     <div class="inv-options">
-      <div class="tabs" id="inv-modes" role="group" aria-label="청첩장 메뉴"><button type="button" data-mode="meeting" aria-pressed="true">청첩장 모임</button><button type="button" data-mode="delivery" aria-pressed="false">청첩장 전달</button></div>
+      <div class="tabs" id="inv-modes" role="group" aria-label="청첩장 메뉴"><button type="button" data-mode="guests" aria-pressed="true">하객 명단</button><button type="button" data-mode="meeting" aria-pressed="false">청첩장 모임</button><button type="button" data-mode="delivery" aria-pressed="false">청첩장 전달</button></div>
       <div class="tabs" id="inv-sides" role="group" aria-label="신랑 신부 구분"><button type="button" data-side="all" aria-pressed="true">전체</button><button type="button" data-side="groom" aria-pressed="false">신랑측</button><button type="button" data-side="bride" aria-pressed="false">신부측</button></div>
     </div>
-    <div id="inv-context" class="inv-context" hidden><span id="inv-explain"></span><a href="#invitation">모임과 전달 관리 →</a></div>
+    <div id="inv-context" class="inv-context" hidden><span id="inv-explain"></span></div>
     <div class="inv-stats" id="inv-stats"></div>
     <section class="panel">
       <div class="list-head"><h2 id="inv-title">청첩장 모임 명단</h2><span class="next-no" id="inv-count"></span></div>
@@ -1691,7 +1702,7 @@ window.FIREBASE_CONFIG = {
   // ---------- 프로젝트: 결혼 계획 · 신혼여행 ----------
   let view = "ledger", projOn = false;
   const projSubs = [];
-  const VIEWS = {guests:"청첩장정리",invitation:"청첩장",cashbook:"가계부",house:"신혼집",admin:"관리자",home: "예원해정 결혼준비", ledger: "축의금 접수 장부", plan: "결혼 계획", honeymoon: "신혼여행"};
+  const VIEWS = {guests:"청첩장정리",invitation:"청첩장정리",cashbook:"가계부",house:"신혼집",admin:"관리자",home: "예원해정 결혼준비", ledger: "축의금 접수 장부", plan: "결혼 계획", honeymoon: "신혼여행"};
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const cmp = (a, b) => (a > b ? 1 : a < b ? -1 : 0);
   const num = v => Math.max(0, Number(v) || 0);
@@ -3342,8 +3353,30 @@ window.FIREBASE_CONFIG = {
       try{if(Object.keys(changed).length)await update(edit.key,changed);dialog.close()}
       catch(e){c("edit-msg").textContent="저장하지 못했습니다. 다시 시도해 주세요."}finally{submit.disabled=false}
     };
-    c("modes").onclick=e=>{const b=e.target.closest("[data-mode]");if(!b)return;mode=b.dataset.mode;for(const a of c("modes").children)a.setAttribute("aria-pressed",String(a===b));filterMode();show()};
-    c("sides").onclick=e=>{const b=e.target.closest("[data-side]");if(!b)return;side=b.dataset.side;if(guests){c("search").value="";c("kind").value="";filterMode()}for(const a of c("sides").children)a.setAttribute("aria-pressed",String(a===b));show()};
+    function selectInvitationPage(next){
+      mode=next;guests=mode==="guests";
+      if(guests&&side==="all")side="groom";
+      c("context").hidden=!guests;
+      view.classList.toggle("guest-page",guests);
+      for(const a of c("modes").children)a.setAttribute("aria-pressed",String(a.dataset.mode===mode));
+      for(const a of c("sides").children){
+        a.hidden=guests&&a.dataset.side==="all";
+        if(a.dataset.side!=="all")a.textContent=a.dataset.side==="groom"?"신랑하객":"신부하객";
+        a.setAttribute("aria-pressed",String(a.dataset.side===side));
+      }
+      c("list").scrollTop=0;
+      filterMode();show();
+    }
+    c("modes").onclick=e=>{
+      const b=e.target.closest("[data-mode]");
+      if(b&&mode!==b.dataset.mode)selectInvitationPage(b.dataset.mode);
+    };
+    c("sides").onclick=e=>{
+      const b=e.target.closest("[data-side]");if(!b||b.dataset.side===side)return;
+      side=b.dataset.side;c("search").value="";c("kind").value="";c("list").scrollTop=0;
+      for(const a of c("sides").children)a.setAttribute("aria-pressed",String(a===b));
+      filterMode();show();
+    };
     for(const id of ["search","status","kind"])c(id).oninput=show;
     async function importItems(items,id,version){
       const user=me?.uid;
@@ -3381,22 +3414,16 @@ window.FIREBASE_CONFIG = {
     c("file").onchange=()=>{const f=c("file").files[0];if(f)runImport(async()=>({rows:parseBudgetCSV((await f.text()).replace(/^\uFEFF/,"")),id:""}))};
     function toggle(on,summary=false){
       view.hidden=!on;
-      if(active===on&&guests===summary)return;
-      guests=summary;
-      c("modes").hidden=guests;
-      c("context").hidden=!guests;
-      c("explain").textContent="";
-      c("search").value="";c("kind").value="";c("count").textContent="";
-      view.classList.toggle("guest-page",guests);
-      for(const b of c("sides").children){
-        b.hidden=guests&&b.dataset.side==="all";
-        if(b.dataset.side!=="all")b.textContent=b.dataset.side==="groom"?(guests?"신랑하객":"신랑측"):(guests?"신부하객":"신부측");
+      if(active===on){
+        if(on)selectInvitationPage(summary?"guests":"meeting");
+        return;
       }
+      c("explain").textContent="";c("search").value="";c("kind").value="";c("count").textContent="";
       active=on;epoch++;ready=false;book=null;c("msg").textContent="";c("import-msg").textContent="";c("list").replaceChildren();c("stats").replaceChildren();c("url").value="";source.hidden=!on||!isAdmin;source.open=false;
       if(unsub){unsub();unsub=null}
       if(dialog.open)dialog.close();edit=null;
       if(!on){c("search").value="";c("kind").value="";return}
-      mode=guests?"guests":"meeting";side=guests?"groom":"all";for(const a of c("modes").children)a.setAttribute("aria-pressed",String(a.dataset.mode===mode));for(const a of c("sides").children)a.setAttribute("aria-pressed",String(a.dataset.side===side));filterMode();show();
+      side=summary?"groom":"all";selectInvitationPage(summary?"guests":"meeting");
       const version=epoch;
       unsub=ref().onSnapshot({includeMetadataChanges:true},snap=>{
         if(epoch!==version||!active||!can("plan")||snap.metadata.fromCache)return;
@@ -3438,7 +3465,7 @@ window.FIREBASE_CONFIG = {
     }
     function limit(layout,keys){
       return {title:layout.title,items:layout.items.filter(({key})=>
-        key==="ledger"?SIDES.some(s=>keys.includes(s)):keys.includes(["invitation","guests"].includes(key)?"plan":key)
+        key==="ledger"?SIDES.some(s=>keys.includes(s)):keys.includes(key==="guests"?"plan":key)
       )};
     }
     function positions(){
@@ -3513,13 +3540,12 @@ window.FIREBASE_CONFIG = {
     if((v==="ledger"&&!hasLedger())||(["house","plan","honeymoon","cashbook"].includes(v)&&!can(v)))v="home";
     document.querySelector(".c-ledger").hidden=!hasLedger();
     document.querySelector(".c-plan").hidden=!can("plan");
-    document.querySelector(".c-invitation").hidden=!can("plan");
     document.querySelector(".c-guests").hidden=!can("plan");
     invitationUI((v==="invitation"||v==="guests")&&can("plan"),v==="guests");
     document.querySelector(".c-trip").hidden=!can("honeymoon");
     document.querySelector(".c-cashbook").hidden=!can("cashbook");
     cashUI(v==="cashbook"&&can("cashbook"));
-    $("view-home").style.setProperty("--granted",String((n=>n>=6?3:Math.max(1,n))(Number(hasLedger())+KEYS.slice(2).filter(can).length+2*Number(can("plan")))));
+    $("view-home").style.setProperty("--granted",String((n=>n>=6?3:Math.max(1,n))(Number(hasLedger())+KEYS.slice(2).filter(can).length+Number(can("plan")))));
     view = v;
     $("admin").hidden = !isAdmin || v !== "admin";
     $("home-tools").hidden=$("admin-home").hidden = !isAdmin || v !== "home";
