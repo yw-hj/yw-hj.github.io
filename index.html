@@ -133,7 +133,7 @@ button{font:inherit}
 #view-invitation dialog{max-width:min(480px,calc(100vw - 24px));width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 16px 60px #0004}
 #view-invitation dialog::backdrop{background:#0006}
 #view-invitation dialog form{display:grid;gap:12px}
-@media(max-width:650px){#view-invitation .inv-list{max-height:none;overflow:visible}#view-invitation table,#view-invitation tbody{display:block}#view-invitation thead{position:absolute;clip:rect(0 0 0 0);width:1px;height:1px;overflow:hidden}#view-invitation tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--line)}#view-invitation td{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 0;border:0;min-width:0!important}#view-invitation td::before{content:attr(data-label);font-size:12px;color:var(--muted);flex:none}#view-invitation td:nth-child(2){font-weight:600}#view-invitation td:last-child{justify-content:flex-end}#view-invitation td:last-child::before{display:none}}
+@media(max-width:650px){#view-invitation .inv-list{max-height:none;overflow:visible}#view-invitation table,#view-invitation tbody{display:block;min-width:0;width:100%;max-width:100%}#view-invitation thead{position:absolute;clip:rect(0 0 0 0);width:1px;height:1px;overflow:hidden}#view-invitation tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--line)}#view-invitation td{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 0;border:0;min-width:0!important}#view-invitation td::before{content:attr(data-label);font-size:12px;color:var(--muted);flex:none}#view-invitation td:nth-child(2){font-weight:600}#view-invitation td:last-child{justify-content:flex-end}#view-invitation td:last-child::before{display:none}}
 .home .ct{font-family:var(--font-display);font-size:30px;line-height:1.2}
 .home .cd{color:var(--muted)}
 .home .cs{margin-top:auto;font-weight:600;font-variant-numeric:tabular-nums}
@@ -3007,6 +3007,7 @@ window.FIREBASE_CONFIG = {
       const head=rows.findIndex(r=>trim(r[9]).replace(/\s/g,"")==="성함"&&trim(r[20]).replace(/\s/g,"")==="성함"&&trim(r[12]).replace(/\s/g,"")==="청첩장모임");
       if(head<0)throw Error("하객 정리본 탭의 열 제목을 확인해 주세요.");
       if(trim(rows[head][8]).replace(/\s/g,"")!=="나의축의금액")throw Error("신랑측 나의 축의금액 열을 확인해 주세요.");
+      if(trim(rows[head+1]?.[27]).replace(/\s/g,"")!=="소인")throw Error("신부측 소인 열까지 포함된 원본을 확인해 주세요.");
       const items=[],occ=new Map();
       function numberCell(value,i,mult=1){
         const v=trim(value).replace(/[₩￦,\s]/g,"");
@@ -3192,7 +3193,7 @@ window.FIREBASE_CONFIG = {
       const u=trim(c("url").value),id=u.match(/^https:\/\/docs\.google\.com\/spreadsheets\/d\/([\w-]+)(?:[/?#]|$)/)?.[1];
       if(!id)throw Error("결혼준비 구글시트 주소를 입력해 주세요.");
       const base="https://docs.google.com/spreadsheets/d/"+id;
-      for(const path of ["/export?format=csv&gid="+sheetGid+"&range=A1:AA1074","/gviz/tq?tqx=out:csv&headers=0&sheet="+encodeURIComponent(officialSheetName)+"&range=A1:AA1074"]){
+      for(const path of ["/export?format=csv&gid="+sheetGid+"&range=A1:AB1075","/gviz/tq?tqx=out:csv&headers=0&sheet="+encodeURIComponent(officialSheetName)+"&range=A1:AB1075"]){
         try{
           const res=await fetch(base+path,{credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(18000)});if(!res.ok)continue;
           const raw=await res.text();if(raw.trimStart().startsWith("<"))continue;
